@@ -6,6 +6,11 @@
  * @package WP_Easy_Pay
  */
 
+
+if ( ! defined( 'ABSPATH' ) ) {
+	exit;
+}
+
 $wpep_form_theme_color = ! empty( get_post_meta( get_the_ID(), 'wpep_form_theme_color', true ) ) ? get_post_meta( get_the_ID(), 'wpep_form_theme_color', true ) : '#5d97ff';
 $wpep_show_shadow      = get_post_meta( get_the_ID(), 'wpep_show_shadow', true );
 $shadow_meta           = get_post_meta( get_the_ID(), 'wpep_show_shadow', false );

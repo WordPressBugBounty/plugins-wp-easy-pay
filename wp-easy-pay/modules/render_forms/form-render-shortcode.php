@@ -6,6 +6,11 @@
  * @package WP_Easy_Pay
  */
 
+
+if ( ! defined( 'ABSPATH' ) ) {
+	exit;
+}
+
 /**
  * Renders the WP EasyPay payment form.
  *
@@ -37,17 +42,6 @@ function wpep_render_payment_form( $atts ) {
 				if ( null === $form_post ) {
 
 					return 'Form does not exist';
-				}
-
-				$square_token = wpep_get_square_token( $wpep_current_form_id );
-
-				if ( ! isset( $square_token ) || empty( $square_token ) ) {
-
-					ob_start();
-
-					require WPEP_ROOT_PATH . 'views/frontend/no-square-setup.php';
-					return ob_get_clean();
-
 				}
 
 				ob_start();
@@ -237,7 +231,7 @@ function wpep_form_backend_parent_scripts() {
 		$wpep_payment_success_url_meta = get_post_meta( $current_form_code_id, 'wpep_square_payment_success_url', true );
 		$wpep_payment_success_url      = ! empty( $wpep_payment_success_url_meta ) ? $wpep_payment_success_url_meta : '';
 		wp_enqueue_style( 'wpep_wizard_form_style', WPEP_ROOT_URL . 'assets/frontend/css/multi_wizard.css', array(), WPEP_VERSION );
-		wp_enqueue_style( 'wpep_single_form_style', WPEP_ROOT_URL . 'assets/frontend/css/single_page.css', array(), '1.0.0' );
+		wp_enqueue_style( 'wpep_single_form_style', WPEP_ROOT_URL . 'assets/frontend/css/single_page.css', array(), WPEP_VERSION );
 		$fees_data = get_post_meta( $current_form_code_id, 'fees_data', true );
 		wp_enqueue_script( 'jquery' );
 		wp_enqueue_script( 'wpep_wizard_script', WPEP_ROOT_URL . 'assets/frontend/js/script_single.js', array(), WPEP_VERSION, true );
@@ -305,36 +299,24 @@ function wpep_form_backend_parent_scripts() {
 				$achDebit                     = get_option( 'wpep_square_ach_debit', true );
 			}
 		}
+
+		/*
+		 * Free org package (Guideline 5): ignore stored wallet/gift flags; Pro plugin provides full implementation.
+		 */
+		$gpay     = 'off';
+		$applepay = 'off';
+		$giftcard = 'off';
+
 		if ( 'on' === $cashapp ) {
 			$cashapp_available = is_available( 'cashapp', $square_currency );
 		}
-		if ( 'on' === $giftcard ) {
-			$giftcard_available = is_available( 'giftcard', $square_currency );
-		}
-		if ( 'on' === $gpay ) {
-			$gpay_available = is_available( 'gpay', $square_currency );
-		}
 		if ( 'on' === $afterpay ) {
 			$afterpay_available = is_available( 'afterpay', $square_currency );
-		}
-		if ( 'on' === $applepay ) {
-			$applepay_available = is_available( 'applepay', $square_currency );
 		}
 		if ( 'on' === $achDebit ) {
 			$achDebit_available = is_available( 'achDebit', $square_currency );
 		}
 
-		if ( 'on' === $enable_recaptcha && 'v3' === $recaptcha_version ) {
-			$recaptcha_site_key = get_option( 'wpep_recaptcha_site_key_v3' );
-
-			wp_enqueue_script( 'wpep_recaptcha', 'https://www.google.com/recaptcha/api.js?render=' . $recaptcha_site_key, array(), '1.0.0', true );
-		}
-
-		if ( 'on' === $enable_recaptcha && 'v2' === $recaptcha_version ) {
-			$recaptcha_site_key = get_option( 'wpep_recaptcha_site_key_v2' );
-
-			wp_enqueue_script( 'wpep_recaptcha', 'https://www.google.com/recaptcha/api.js', array(), '1.0.0', true );
-		}
 		if ( 'on' === $wpep_open_in_popup ) {
 
 			wp_enqueue_style( 'wpep_popup_form_style', WPEP_ROOT_URL . 'assets/frontend/css/wpep_popup.css', array(), WPEP_VERSION );
@@ -394,6 +376,7 @@ function wpep_form_backend_parent_scripts() {
 				'wpep_square_currency_new'        => $square_currency,
 				'wpep_currency_symbol'            => wpep_currency_symbol( $square_currency ),
 				'current_form_id'                 => $current_form_code_id,
+				'square_account_connected'        => wpep_is_square_connected_for_form( $current_form_code_id ),
 				'currencySymbolType'              => ! empty( $currency_symbol_type ) ? $currency_symbol_type : 'code',
 				'wpep_form_theme_color'           => $theme_color ? $theme_color : '',
 				'front_img_url'                   => WPEP_ROOT_URL . 'assets/frontend/img',
@@ -406,6 +389,7 @@ function wpep_form_backend_parent_scripts() {
 				'afterpay'                        => isset( $afterpay_available ) && true === $afterpay_available ? $afterpay : '',
 				'applepay'                        => isset( $applepay_available ) && true === $applepay_available ? $applepay : '',
 				'cashapp'                         => isset( $cashapp_available ) && true === $cashapp_available ? $cashapp : '',
+				'cashapp_unavailable_message'     => __( 'Cash App Pay is unavailable in your browser or network. Try another payment method or a different connection.', 'wp_easy_pay' ),
 				'giftcard'                        => isset( $giftcard_available ) && true === $giftcard_available ? $giftcard : '',
 				'achDebit'                        => isset( $achDebit_available ) && true === $achDebit_available ? $achDebit : '',
 				'disable_credit_card'             => (bool) $wpep_disable_credit_card,
@@ -414,7 +398,7 @@ function wpep_form_backend_parent_scripts() {
 				'wp_payment_nonce'                => wp_create_nonce( 'payment_nonce' ),
 				'captcha_provider'                => 'none',
 				'recaptcha_version'               => $recaptcha_version,
-				'enable_recaptcha'                => $enable_recaptcha,
+				'enable_recaptcha'                => 'off',
 				'wpep_square_amount_type'         => $amount_type,
 				'recaptcha_site_key_v3'           => $recaptcha_site_key_v3,
 				'wpep_show_wizard'                => $show_wizard,

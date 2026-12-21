@@ -8,6 +8,11 @@
  * @package WP EasyPay
  */
 
+
+if ( ! defined( 'ABSPATH' ) ) {
+	exit;
+}
+
 ?>
 <div id="wpep-reports-popup-container" style="display:none;">
 	<div class="wpep-reports-popup-overlay">&nbsp;</div>

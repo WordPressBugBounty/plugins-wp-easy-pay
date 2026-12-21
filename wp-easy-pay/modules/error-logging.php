@@ -6,6 +6,11 @@
  * @package WP_Easy_Pay
  */
 
+
+if ( ! defined( 'ABSPATH' ) ) {
+	exit;
+}
+
 /**
  * Writes a log message to the error log when WP_DEBUG is true.
  *

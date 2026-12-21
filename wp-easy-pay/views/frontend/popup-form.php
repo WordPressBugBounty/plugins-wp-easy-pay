@@ -14,6 +14,11 @@
  * @license    GPL-2.0-or-later
  */
 
+
+if ( ! defined( 'ABSPATH' ) ) {
+	exit;
+}
+
 /**
  * Enqueues the appropriate Square payment form script based on payment mode settings.
  *
@@ -62,9 +67,7 @@ function wpep_popup_enque_scripts() {
 		wp_enqueue_script( 'square_payment_form_external', 'https://web.squarecdn.com/v1/square.js', array(), '1.0', true );
 	}
 }
-if ( wepp_fs()->is__premium_only() ) {
-	add_action( 'wp_enqueue_scripts', 'wpep_popup_enque_scripts' );
-}
+
 add_action( 'wp_footer', 'wpep_popup_into_footer' );
 
 /**
@@ -365,25 +368,7 @@ function wpep_popup_into_footer() {
 													require WPEP_ROOT_PATH . 'views/frontend/donation-payment-form.php';
 
 												}
-												if ( wepp_fs()->is__premium_only() ) {
-													if ( 'subscription' === $payment_type ) {
-
-														require WPEP_ROOT_PATH . 'views/frontend/subscription-payment-form.php';
-
-													}
-
-													if ( 'donation_recurring' === $payment_type ) {
-
-														require WPEP_ROOT_PATH . 'views/frontend/subscription-payment-form.php';
-
-													}
-
-													if ( 'one_time_recurring' === $payment_type ) {
-
-														require WPEP_ROOT_PATH . 'views/frontend/one-time-recurring-payment-form.php';
-
-													}
-												}
+												
 												?>
 											</div>
 											<!-- wizard partials -->

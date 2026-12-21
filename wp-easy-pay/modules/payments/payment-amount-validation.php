@@ -5,6 +5,11 @@
  * @package WP_Easy_Pay
  */
 
+
+if ( ! defined( 'ABSPATH' ) ) {
+	exit;
+}
+
 /**
  * Compare two money values at cents precision.
  *
@@ -190,7 +195,7 @@ function wpep_get_server_tabular_subtotal( $form_id, $amount_type, $form_values 
 		}
 		$key = ( 'tabular_layout_for_square' === $amount_type )
 			? ( isset( $item['id'] ) ? (string) $item['id'] : '' )
-			: ( isset( $item['label'] ) ? trim( (string) $item['label'] ) : '' );
+			: trim( isset( $item['label'] ) ? (string) $item['label'] : '' );
 		if ( ! isset( $catalog[ $key ] ) || $catalog[ $key ] <= 0 ) {
 			return new WP_Error( 'invalid_amount', __( 'Invalid payment amount.', 'wp_easy_pay' ) );
 		}

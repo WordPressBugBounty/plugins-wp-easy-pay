@@ -6,6 +6,11 @@
  * @package WP_Easy_Pay
  */
 
+
+if ( ! defined( 'ABSPATH' ) ) {
+	exit;
+}
+
 /**
  * Generate a report for a single transaction.
  *

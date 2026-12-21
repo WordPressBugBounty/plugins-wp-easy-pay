@@ -6,6 +6,11 @@
  * @package WP_Easy_Pay
  */
 
+
+if ( ! defined( 'ABSPATH' ) ) {
+	exit;
+}
+
 require_once WPEP_ROOT_PATH . 'modules/payments/square-configuration.php';
 require_once WPEP_ROOT_PATH . 'modules/payments/payment-helper-functions.php';
 require_once WPEP_ROOT_PATH . 'modules/payments/payment-amount-validation.php';
@@ -16,6 +21,8 @@ add_action( 'wp_ajax_nopriv_wpep_payment_request', 'wpep_payment_request' );
 
 add_action( 'wp_ajax_wpep_file_upload', 'wpep_file_upload' );
 add_action( 'wp_ajax_nopriv_wpep_file_upload', 'wpep_file_upload' );
+add_action( 'wp_ajax_wpep_save_file_upload_url', 'wpep_save_file_upload_url' );
+add_action( 'wp_ajax_nopriv_wpep_save_file_upload_url', 'wpep_save_file_upload_url' );
 
 add_action( 'wp_ajax_wpep_payment_refund', 'wpep_payment_refund' );
 
@@ -161,6 +168,74 @@ function wpep_file_upload() {
 }
 
 /**
+ * Persist uploaded file URL(s) in session before payment request.
+ *
+ * @return void
+ */
+function wpep_save_file_upload_url() {
+	wpep_require_payment_post_nonce();
+	session_start();
+
+	$post = wp_unslash( $_POST ); // phpcs:ignore WordPress.Security.NonceVerification.Missing -- Nonce verified via wpep_require_payment_post_nonce() above.
+
+	$form_id = isset( $post['form_id'] ) ? absint( $post['form_id'] ) : 0;
+
+	$file_url_raw = '';
+	if ( isset( $post['file_url'] ) ) {
+		if ( is_array( $post['file_url'] ) ) {
+			$file_url_raw = map_deep( $post['file_url'], 'sanitize_text_field' );
+		} else {
+			$file_url_raw = sanitize_text_field( $post['file_url'] );
+		}
+	}
+	$file_url = wpep_sanitize_trusted_upload_url_value( $file_url_raw );
+
+	$data = '';
+	if ( isset( $post['data'] ) ) {
+		if ( is_array( $post['data'] ) ) {
+			$data_raw = map_deep( $post['data'], 'sanitize_text_field' );
+			$data     = wp_json_encode( $data_raw );
+		} else {
+			$data = sanitize_text_field( (string) $post['data'] );
+		}
+	}
+
+	if ( ! $form_id || '' === $file_url ) {
+		wp_die( 'invalid' );
+	}
+
+	$_SESSION['payment_file_urls'][ $form_id ] = array(
+		'file_url' => $file_url,
+		'data'     => $data,
+	);
+
+	wp_die( 'file uploaded' );
+}
+
+/**
+ * Card and customer for this request only.
+ *
+ * @param string|null $card     Card id to store, or null to read.
+ * @param string|null $customer Square customer id to store with the card.
+ * @return array{card:string,customer:string}
+ */
+function wpep_request_charge_card( $card = null, $customer = null ) {
+	static $charge = array(
+		'card'     => '',
+		'customer' => '',
+	);
+
+	if ( null !== $card ) {
+		$charge = array(
+			'card'     => is_string( $card ) ? $card : '',
+			'customer' => is_string( $customer ) ? $customer : '',
+		);
+	}
+
+	return $charge;
+}
+
+/**
  * Handle payment request.
  */
 function wpep_payment_request() {
@@ -185,7 +260,7 @@ function wpep_payment_request() {
 	$last_name       = $post['last_name'];
 	$email           = $post['email'];
 	$nonce           = $post['nonce'];
-	$current_form_id = $post['current_form_id'];
+	$current_form_id = isset( $post['current_form_id'] ) ? absint( $post['current_form_id'] ) : 0;
 	$amount          = $post['amount'];
 	$currency        = $post['currency'];
 	$form_values     = wpep_sanitize_payment_form_values(
@@ -193,6 +268,17 @@ function wpep_payment_request() {
 		isset( $post['form_values'] ) && is_array( $post['form_values'] ) ? $post['form_values'] : array()
 	);
 	$post['form_values'] = $form_values;
+
+	if ( ! wpep_is_square_connected_for_form( $current_form_id ) ) {
+		wp_die(
+			wp_json_encode(
+				array(
+					'status' => 'failed',
+					'detail' => __( 'Your Square account is not connected. Please connect your Square account to enable payment processing.', 'wp_easy_pay' ),
+				)
+			)
+		);
+	}
 
 	$file_upload_validation = wpep_validate_required_file_upload_submission( absint( $current_form_id ), $form_values );
 	if ( true !== $file_upload_validation ) {
@@ -224,6 +310,11 @@ function wpep_payment_request() {
 	$_POST['signup_amount'] = $resolved_amount['signup_amount']; // phpcs:ignore WordPress.Security.NonceVerification.Missing
 	$_POST['discount']      = $resolved_amount['discount']; // phpcs:ignore WordPress.Security.NonceVerification.Missing
 
+	delete_option( 'cof_to_use' );
+	delete_option( 'customer_id_to_use' );
+	delete_transient( 'customer_id_to_use' );
+	wpep_request_charge_card( '', '' );
+
 	if ( isset( $cof ) && ! empty( $cof ) && 'false' !== $cof ) {
 
 		if ( isset( $post['email'] ) ) {
@@ -232,12 +323,12 @@ function wpep_payment_request() {
 
 		$cof        = str_replace( 'doc:', 'ccof:', $cof );
 		$wp_user_id = email_exists( $email );
+		$stored_square_customer_id = '';
 		if ( $wp_user_id ) {
-			$stored_square_customer_id = get_user_meta( $wp_user_id, 'wpep_square_customer_id', true );
+			$stored_square_customer_id = (string) get_user_meta( $wp_user_id, 'wpep_square_customer_id', true );
 		}
 
-		update_option( 'cof_to_use', $cof );
-		update_option( 'customer_id_to_use', $stored_square_customer_id );
+		wpep_request_charge_card( $cof, $stored_square_customer_id );
 	}
 
 	if ( 'single' === $payment_type ) {
@@ -341,14 +432,14 @@ function wpep_single_square_payment( $square_customer_id = false, $square_custom
 		$body->setSourceId( $square_customer_card_on_file );
 	}
 
-	$cof_to_use         = get_option( 'cof_to_use' );
-	$customer_id_to_use = get_transient( 'customer_id_to_use' );
-
-	if ( isset( $cof_to_use ) && ! empty( $cof_to_use ) && 'false' !== $cof_to_use ) {
-
-		$body->setCustomerId( $customer_id_to_use );
-		$body->setSourceId( $cof_to_use );
+	$wpep_charge = wpep_request_charge_card();
+	if ( '' !== $wpep_charge['card'] && 'false' !== $wpep_charge['card'] ) {
+		if ( '' !== $wpep_charge['customer'] ) {
+			$body->setCustomerId( $wpep_charge['customer'] );
+		}
+		$body->setSourceId( $wpep_charge['card'] );
 	}
+	wpep_request_charge_card( '', '' );
 
 	$square_currency = wpep_get_currency( $current_form_id );
 	$amount_money    = new \Square\Types\Money();

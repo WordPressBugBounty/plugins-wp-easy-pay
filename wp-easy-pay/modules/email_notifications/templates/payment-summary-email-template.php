@@ -10,6 +10,11 @@
  * @since 1.0.0
  */
 
+
+if ( ! defined( 'ABSPATH' ) ) {
+	exit;
+}
+
 ?>
 
 <div class="email_template_wrap" style="background: white;">
@@ -74,39 +79,6 @@
 					</td>
 				</tr>
 			</table>
-			<?php if ( wepp_fs()->is__premium_only() ) { ?>
-				<table role="presentation" style="text-align:center;width:100%;border-collapse:collapse;border:0;border-spacing:0;margin-top: 50px;">
-					<tr>
-						<td style="width:260px;padding:20px;vertical-align:top;background:white">
-							<div class="payment_box">
-								<div class="payment_box_icon">
-									<img src="<?php echo esc_url( WPEP_ROOT_URL . 'assets/backend/img/time-circle.png' ); ?>" class="wpep_logo">
-								</div>
-								<div class="payment_box_heading">
-									<p style="font-size:20px;font-family: 'circular'">Donation Recurring</p>
-								</div>
-								<div class="payment_box_total" style="margin-top:-20px;">
-									<span style="font-size:20px;font-family: 'circular';font-weight: bolder;"><?php echo esc_html( $currency_symbol . ' ' . $donation_recurring_total ); ?></span>
-								</div>
-							</div>
-						</td>
-						<td style="width:20px;padding:20px;font-size:0;line-height:0;">&nbsp;</td>
-						<td style="width:260px;padding:20px;vertical-align:top;background:white">
-							<div class="payment_box">
-								<div class="payment_box_icon">
-									<img src="<?php echo esc_url( WPEP_ROOT_URL . 'assets/backend/img/Message.png' ); ?>" class="wpep_logo">
-								</div>
-								<div class="payment_box_heading">
-									<p style="font-size:20px;font-family: 'circular'">Subscription</p>
-								</div>
-								<div class="payment_box_total" style="margin-top:-20px;">
-									<span style="font-size:20px;font-family: 'circular';font-weight: bolder;"><?php echo esc_html( $currency_symbol . ' ' . $subscription_total ); ?></span>
-								</div>
-							</div>
-						</td>
-					</tr>
-				</table>
-			<?php } ?>
 			<table role="presentation" style="text-align:center;width:100%;border-collapse:collapse;border:0;border-spacing:0;margin-top: 50px;">
 				<tr>
 					<td style="width:100%;padding:20px;vertical-align:top;background:white">
@@ -185,7 +157,7 @@
 					<p style="margin:0; font-family: 'circular'"><span class="dashicons dashicons-yes-alt" style="color:green; margin-right:5px;font-size: 18px;"></span>Apple and google pay integration.</p>
 				</div>
 				<div class="upgrade_premium_button" style="text-align:center;margin-top: 20px;">
-					<a href="https://wpeasypay.com/pricing/?utm_source=plugin&amp;utm_medium=payment_summary_email" target="_blank" rel="noopener noreferrer">
+					<a href="https://wpeasypay.com/pricing/" target="_blank" rel="noopener noreferrer">
 						<button type="button" class="upgrade_button" style="padding:8px 10px; font-family: 'circular'; border: 1px solid #FF8F00;background: #FFA41C;border-radius: 5px;"><span class="fa-solid--crown">
 							<svg xmlns="http://www.w3.org/2000/svg" width="1.25em" height="1em" viewBox="0 0 640 512"><path fill="#ffe747" d="M528 448H112c-8.8 0-16 7.2-16 16v32c0 8.8 7.2 16 16 16h416c8.8 0 16-7.2 16-16v-32c0-8.8-7.2-16-16-16m64-320c-26.5 0-48 21.5-48 48c0 7.1 1.6 13.7 4.4 19.8L476 239.2c-15.4 9.2-35.3 4-44.2-11.6L350.3 85C361 76.2 368 63 368 48c0-26.5-21.5-48-48-48s-48 21.5-48 48c0 15 7 28.2 17.7 37l-81.5 142.6c-8.9 15.6-28.9 20.8-44.2 11.6l-72.3-43.4c2.7-6 4.4-12.7 4.4-19.8c0-26.5-21.5-48-48-48S0 149.5 0 176s21.5 48 48 48c2.6 0 5.2-.4 7.7-.8L128 416h384l72.3-192.8c2.5.4 5.1.8 7.7.8c26.5 0 48-21.5 48-48s-21.5-48-48-48"/></svg>
 						</span> Get Pro Now</button>

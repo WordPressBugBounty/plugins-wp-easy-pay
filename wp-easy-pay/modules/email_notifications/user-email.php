@@ -6,6 +6,11 @@
  * @package WP_Easy_Pay
  */
 
+
+if ( ! defined( 'ABSPATH' ) ) {
+	exit;
+}
+
 if ( ! function_exists( 'wpep_email_file_upload_bits' ) ) {
 	require_once __DIR__ . '/admin-email.php';
 }

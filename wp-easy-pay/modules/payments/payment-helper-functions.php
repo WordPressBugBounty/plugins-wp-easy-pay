@@ -6,6 +6,11 @@
  * @package WP_Easy_Pay
  */
 
+
+if ( ! defined( 'ABSPATH' ) ) {
+	exit;
+}
+
 /**
  * Require square-configuration.php
  */
@@ -606,7 +611,7 @@ function wpep_send_log_email_alert( $log_data ) {
 							<p style="color: #000645;font-size: 12px;margin: 0px;padding: 0px 0px 6px 0px;">
 								All that for less than your monthly coffee budget. 🙂
 							</p>
-							<a href="https://wpeasypay.com/pricing?utm_source=plugin&utm_medium=payment_options" target="_blank" rel="noopener noreferrer">
+							<a href="https://wpeasypay.com/pricing" target="_blank" rel="noopener noreferrer">
 								<button type="button" style="background-color: #000645;text-decoration: none;padding: 15px 30px;margin: 6px 0px;color: white;border-radius: 25px;">
 									Upgrade Now <img src="' . esc_url( WPEP_ROOT_URL . 'assets/backend/img/arrow-icon.png' ) . '" alt="TickIcon" style="max-width:23px;margin:0px -5px -2px 5px;">
 								</button>
@@ -1263,35 +1268,51 @@ function wpep_update_cards_on_file( $api_client, $square_customer_id, $wp_user_i
  */
 function wpep_delete_cof() {
 	wpep_require_payment_post_nonce();
-	$post = $_POST; // phpcs:ignore WordPress.Security.NonceVerification.Missing
 
-	$square_customer_id = $post['customer_id'];
-	$card_on_file       = str_replace( 'doc:', 'ccof:', $post['card_on_file'] );
-	$current_form_id    = $post['current_form_id'];
-	$api_client         = wpep_setup_square_configuration_by_form_id( $current_form_id );
+	if ( ! is_user_logged_in() ) {
+		wp_die( wp_json_encode( array( 'detail' => __( 'You must be logged in to remove a saved card.', 'wp_easy_pay' ) ) ) );
+	}
+
+	$card_id = isset( $_POST['card_on_file'] ) ? str_replace( 'doc:', 'ccof:', sanitize_text_field( wp_unslash( $_POST['card_on_file'] ) ) ) : ''; // phpcs:ignore WordPress.Security.NonceVerification.Missing
+	$form_id = isset( $_POST['current_form_id'] ) ? absint( wp_unslash( $_POST['current_form_id'] ) ) : 0; // phpcs:ignore WordPress.Security.NonceVerification.Missing
+	$cards   = get_user_meta( get_current_user_id(), 'wpep_square_customer_cof', true );
+	$owned   = '';
+
+	if ( is_array( $cards ) ) {
+		foreach ( $cards as $card ) {
+			$stored = isset( $card['card_id'] ) ? str_replace( 'doc:', 'ccof:', (string) $card['card_id'] ) : '';
+			if ( '' !== $card_id && $stored === $card_id ) {
+				$owned = isset( $card['card_customer_id'] ) ? (string) $card['card_customer_id'] : '';
+				break;
+			}
+		}
+	}
+
+	if ( '' === $owned || $form_id < 1 || 'wp_easy_pay' !== get_post_type( $form_id ) ) {
+		wp_die( wp_json_encode( array( 'detail' => __( 'This card cannot be removed.', 'wp_easy_pay' ) ) ) );
+	}
+
+	$api_client = wpep_setup_square_configuration_by_form_id( $form_id );
 
 	try {
-
 		$api_client->customers->cards->delete(
 			new \Square\Customers\Cards\Requests\DeleteCardsRequest(
 				array(
-					'customerId' => $square_customer_id,
-					'cardId'     => $card_on_file,
+					'customerId' => $owned,
+					'cardId'     => $card_id,
 				)
 			)
 		);
-		wpep_update_cards_on_file( $api_client, $square_customer_id, get_current_user_id() );
+		wpep_update_cards_on_file( $api_client, $owned, get_current_user_id() );
 		echo 'success';
 		wp_die();
-
 	} catch ( Exception $e ) {
-		wpep_update_cards_on_file( $api_client, $square_customer_id, get_current_user_id() );
+		wpep_update_cards_on_file( $api_client, $owned, get_current_user_id() );
 		wp_die( wp_json_encode( wpep_square_exception_error( $e ) ) );
 	}
 }
 
 add_action( 'wp_ajax_wpep_delete_cof', 'wpep_delete_cof' );
-add_action( 'wp_ajax_nopriv_wpep_delete_cof', 'wpep_delete_cof' );
 
 /**
  * Calculates and displays the fee data for a payment form.

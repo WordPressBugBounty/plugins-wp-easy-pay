@@ -40,14 +40,15 @@ jQuery( document ).ready(
 						// console.log('test');
 						var current = jQuery( this );
 
-						wpepError = jQuery( '<span />' ).attr( 'class', 'wpepError' ).html( 'Required Field' );
+						wpepError = window.wpepCreateFieldError( 'Please fill in the field' );
 
-						if (current.find( 'input[type="text"]' ).length > 0) {
+						var textInput = current.find( 'input[type="text"]:not(.wpep-date-display)' ).first();
+						if (textInput.length > 0) {
 								
-							if (current.find( 'input[type="text"]' ).val() == '' || current.find( 'input[type="text"]' ).val() == undefined) {
+							if (textInput.val() == '' || textInput.val() == undefined) {
 								// console.log('input is empty ');
-								if (current.find( 'input[type="text"] ~ .wpepError' ).length == 0) {
-									jQuery( wpepError ).insertAfter( current.find( 'input[type="text"]' ) );
+								if (textInput.siblings( '.wpepError' ).length == 0) {
+									jQuery( wpepError ).insertAfter( textInput );
 								}
 								result2 = false;
 								// return false;
@@ -72,52 +73,42 @@ jQuery( document ).ready(
 							}
 						}
 
-						if (current.find('input[type="number"]').length > 0) {
-						  var numberInput = current.find('input[type="number"]');
-						  var inputValue = parseInt(numberInput.val(), 10);
-						  var maxVal = parseInt(numberInput.attr('max'), 10)
-						  if (isNaN(inputValue) || inputValue === undefined || inputValue === '') {
-							if (current.find('input[type="number"] ~ .wpepError').length === 0) {
-							  jQuery(wpepError).insertAfter(numberInput);
-							}
-							result2 = false;
-						  } else if (inputValue > maxVal) {
-							if (current.find('input[type="number"] ~ .wpepError').length === 0) {
-							  jQuery(wpepError).insertAfter(numberInput);
-							}
-							jQuery('.wpepError').text('Maximum value exceeded. Max: ' + maxVal);
-							result2 = false;
-						  } else {
-							wpepError = '';
-							current.find('.wpepError').remove();
-							result2 = true;
-						  }
-						}
-						if (current.find('input[type="file"]').length > 0) {
-						  var fileInput = current.find('input[type="file"]');
-						  var files = fileInput[0].files;
-
-						  if (files === undefined || files.length === 0) {
-							if (current.find('input[type="file"] ~ .wpepError').length === 0) {
-							  jQuery(wpepError).insertAfter(fileInput);
-							}
-							result2 = false;
-						  } else {
-							var allowedExtensions = ['.gif', '.jpg', '.png', '.doc', '.pdf'];
-							var hasInvalidFile = false;
-							for (var fileIndex = 0; fileIndex < files.length; fileIndex++) {
-							  var fileExtension = files[fileIndex].name.split('.').pop();
-							  if (allowedExtensions.indexOf('.' + fileExtension.toLowerCase()) === -1) {
-								hasInvalidFile = true;
-								break;
+						if (current.find('input[type="number"]:not(.wpep-phone-number)').length > 0) {
+						  var numberInput = current.find('input[type="number"]:not(.wpep-phone-number)').first();
+						  if ( typeof window.wpepIsExtraNumberField === 'function' && window.wpepIsExtraNumberField( numberInput ) ) {
+							var mountAfter = typeof window.wpepGetNumberFieldMount === 'function'
+							  ? window.wpepGetNumberFieldMount( numberInput )
+							  : numberInput;
+							var inputValue = numberInput.val();
+							if ( inputValue === undefined || inputValue === '' ) {
+							  if ( typeof window.wpepApplyNumberFieldErrorState === 'function' ) {
+								window.wpepApplyNumberFieldErrorState( numberInput, true );
 							  }
-							}
-
-							if (hasInvalidFile) {
-							  if (current.find('input[type="file"] ~ .wpepError').length === 0) {
-								jQuery(wpepError).insertAfter(fileInput);
+							  if ( mountAfter.next( '.wpepError, .wpep-field-inline-error' ).length === 0 ) {
+								jQuery( wpepError ).insertAfter( mountAfter );
 							  }
-							  jQuery('.wpepError').text('Invalid file type. Allowed types: GIF, JPG, PNG, DOC, PDF');
+							  result2 = false;
+							} else {
+							  if ( typeof window.wpepApplyNumberFieldErrorState === 'function' ) {
+								window.wpepApplyNumberFieldErrorState( numberInput, false );
+							  }
+							  wpepError = '';
+							  current.find( '.wpepError' ).remove();
+							  result2 = true;
+							}
+						  } else {
+							var inputValue = parseInt(numberInput.val(), 10);
+							var maxVal = parseInt(numberInput.attr('max'), 10);
+							if (isNaN(inputValue) || inputValue === undefined || inputValue === '') {
+							  if (current.find('input[type="number"] ~ .wpepError').length === 0) {
+								jQuery(wpepError).insertAfter(numberInput);
+							  }
+							  result2 = false;
+							} else if (inputValue > maxVal) {
+							  if (current.find('input[type="number"] ~ .wpepError').length === 0) {
+								jQuery(wpepError).insertAfter(numberInput);
+							  }
+							  window.wpepUpdateFieldError( current.find( '.wpepError' ), 'Maximum value exceeded. Max: ' + maxVal );
 							  result2 = false;
 							} else {
 							  wpepError = '';
@@ -126,36 +117,61 @@ jQuery( document ).ready(
 							}
 						  }
 						}
+						if (current.find('input[type="file"]').length > 0) {
+						  var fileInput = current.find('input[type="file"]');
+						  var files = fileInput[0].files;
 
-						if (current.find( 'input[type="password"]' ).length > 0) {
+						  if (files === undefined || files.length === 0) {
+							current.find('.file-upload-wrapper').addClass('has-error');
+							window.wpepSetFileUploadError(current, 'Please fill in the field');
+							result2 = false;
+						  } else {
+							var allowedExtensions = ['.gif', '.jpg', '.png', '.doc', '.pdf'];
+							var hasInvalidFile = false;
+							var hasOversizedFile = false;
+							for (var fileIndex = 0; fileIndex < files.length; fileIndex++) {
+							  var fileExtension = files[fileIndex].name.split('.').pop();
+							  if (allowedExtensions.indexOf('.' + fileExtension.toLowerCase()) === -1) {
+								hasInvalidFile = true;
+								break;
+							  }
+							  if (files[fileIndex].size > 60 * 1024 * 1024) {
+								hasOversizedFile = true;
+								break;
+							  }
+							}
 
-							if (current.find( 'input[type="password"]' ).val() == '' || current.find( 'input[type="password"]' ).val() == undefined) {
-								// console.log('input is empty ');
-								if (current.find( 'input[type="password"] ~ .wpepError' ).length == 0) {
-									jQuery( wpepError ).insertAfter( current.find( 'input[type="password"]' ) );
-								}
-								result2 = false;
-								// return false;
+							if (hasInvalidFile || hasOversizedFile) {
+							  current.find('.file-upload-wrapper').addClass('has-error');
+							  window.wpepSetFileUploadError(current, hasOversizedFile ? 'File size should not exceed 60 MB.' : 'File type not allowed.');
+							  result2 = false;
 							} else {
+							  current.find('.file-upload-wrapper').removeClass('has-error');
+							  window.wpepSetFileUploadError(current, '');
+							  wpepError = '';
+							  current.find('.wpepError').remove();
+							  result2 = true;
+							}
+						  }
+						}
+
+						if (current.find( '.wpep-password-input, input[type="password"]' ).length > 0) {
+							var passwordInput = current.find( '.wpep-password-input, input[type="password"]' ).first();
+							if (typeof window.wpepValidatePasswordField === 'function' && window.wpepValidatePasswordField( passwordInput, current.hasClass( 'wpep-required' ) )) {
 								wpepError = '';
-								current.find( '.wpepError' ).remove();
 								result2 = true;
+							} else if (typeof window.wpepValidatePasswordField === 'function') {
+								result2 = false;
 							}
 						}
 
-						if (current.find( 'input[type="color"]' ).length > 0) {
-
-							if (current.find( 'input[type="color"]' ).val() == '' || current.find( 'input[type="color"]' ).val() == undefined) {
-								// console.log('input is empty ');
-								if (current.find( 'input[type="color"] ~ .wpepError' ).length == 0) {
-									jQuery( wpepError ).insertAfter( current.find( 'input[type="color"]' ) );
-								}
-								result2 = false;
-								// return false;
-							} else {
+						if (current.find( '.wpep-color-native, input[type="color"]' ).length > 0) {
+							var colorInput = current.find( '.wpep-color-native, input[type="color"]' ).first();
+							if (typeof window.wpepValidateColorField === 'function' && window.wpepValidateColorField( colorInput, current.hasClass( 'wpep-required' ) )) {
 								wpepError = '';
-								current.find( '.wpepError' ).remove();
 								result2 = true;
+							} else if (typeof window.wpepValidateColorField === 'function') {
+								result2 = false;
 							}
 						}
 
@@ -176,41 +192,55 @@ jQuery( document ).ready(
 							}
 						}
 
-						if (jQuery( '#theForm-' + form_id ).find( 'input[type="checkbox"]' ).length > 0) {
+						if (current.find( 'input[type="checkbox"]' ).length > 0 && ! current.hasClass( 'termsCondition' )) {
 
-							// for checkbox input we need name because we can select atleast one at a time in group checkbox.
-							var checkboxName = current.find( 'input[type="checkbox"]' ).attr( 'name' );
+							var checkboxName = current.find( 'input[type="checkbox"]' ).first().attr( 'name' );
+							var checkboxWrapper = current.find( '.wpep-checkboxWrapper' ).first();
 
 							if (checkboxName != undefined) {
 								if ( ! (jQuery( '#theForm-' + form_id ).find( 'input[name="' + checkboxName + '"]' ).is( ':checked' )) ) {
-									if (jQuery( '#theForm-' + form_id ).find( 'input[name="' + checkboxName + '"] ~ .wpepError' ).length == 0) {
-										jQuery( wpepError ).insertAfter( current.find( 'input[name="' + checkboxName + '"]' ) );
+									if (checkboxWrapper.length) {
+										if (checkboxWrapper.children( '.wpepError, .wpep-field-inline-error' ).length === 0) {
+											checkboxWrapper.append( jQuery( wpepError ) );
+										}
+									} else if (current.find( '.wpepError, .wpep-field-inline-error' ).length === 0) {
+										current.find( 'input[type="checkbox"]' ).first().after( jQuery( wpepError ) );
 									}
 									result2 = false;
-									// return false;
 								} else {
 									wpepError = '';
-									jQuery( '#theForm-' + form_id ).find( 'input[name="' + checkboxName + '"] ~ .wpepError' ).remove();
+									if (checkboxWrapper.length) {
+										checkboxWrapper.children( '.wpepError, .wpep-field-inline-error' ).remove();
+									} else {
+										current.find( '.wpepError, .wpep-field-inline-error' ).remove();
+									}
 									result2 = true;
 								}
 							}
 						}
 
-						if (jQuery( '#theForm-' + form_id ).find( 'input[type="radio"]' ).length > 0) {
+						if (current.find( 'input[type="radio"]' ).length > 0) {
 
-							// for radio input we need name because we can select only one at a time.
-							var radioName = current.find( 'input[type="radio"]' ).attr( 'name' );
+							var radioName = current.find( 'input[type="radio"]' ).first().attr( 'name' );
+							var radioWrapper = current.find( '.wpep-radioWrapper' ).first();
 
 							if (radioName != undefined) {
 								if ( ! (jQuery( '#theForm-' + form_id ).find( 'input[name="' + radioName + '"]' ).is( ':checked' )) ) {
-									if (jQuery( '#theForm-' + form_id ).find( 'input[name="' + radioName + '"] ~ .wpepError' ).length == 0) {
-										jQuery( wpepError ).insertAfter( current.find( 'input[name="' + radioName + '"]' ) );
+									if (radioWrapper.length) {
+										if (radioWrapper.children( '.wpepError, .wpep-field-inline-error' ).length === 0) {
+											radioWrapper.append( jQuery( wpepError ) );
+										}
+									} else if (current.find( '.wpepError, .wpep-field-inline-error' ).length === 0) {
+										current.find( 'input[type="radio"]' ).first().after( jQuery( wpepError ) );
 									}
 									result2 = false;
-									// return false;
 								} else {
 									wpepError = '';
-									jQuery( '#theForm-' + form_id ).find( 'input[name="' + radioName + '"] ~ .wpepError' ).remove();
+									if (radioWrapper.length) {
+										radioWrapper.children( '.wpepError, .wpep-field-inline-error' ).remove();
+									} else {
+										current.find( '.wpepError, .wpep-field-inline-error' ).remove();
+									}
 									result2 = true;
 								}
 							}
@@ -233,36 +263,32 @@ jQuery( document ).ready(
 						}
 
 						if (current.find( 'input[type="date"]' ).length > 0) {
-
-							if (current.find( 'input[type="date"]' ).val() == '' || current.find( 'input[type="date"]' ).val() == undefined) {
-								// console.log('input is empty ');
-								if (current.find( 'input[type="date"] ~ .wpepError' ).length == 0) {
-									jQuery( wpepError ).insertAfter( current.find( 'input[type="date"]' ) );
-								}
-								result2 = false;
-								// return false;
-							} else {
+							var dateInput = current.find( 'input[type="date"]' ).first();
+							if (typeof window.wpepValidateDateField === 'function' && window.wpepValidateDateField( dateInput, true )) {
 								wpepError = '';
-								current.find( '.wpepError' ).remove();
 								result2 = true;
-								// console.log('input value: '+ current.find('input').not(':input[type="email"]').val());
+							} else {
+								result2 = false;
 							}
 						}
 
 						if (current.find( 'input[type="url"]' ).length > 0) {
-
-							if (current.find( 'input[type="url"]' ).val() == '' || current.find( 'input[type="url"]' ).val() == undefined) {
-								// console.log('input is empty ');
-								if (current.find( 'input[type="url"] ~ .wpepError' ).length == 0) {
-									jQuery( wpepError ).insertAfter( current.find( 'input[type="url"]' ) );
-								}
-								result2 = false;
-								// return false;
-							} else {
+							var urlInput = current.find( 'input[type="url"]' );
+							if (typeof window.wpepValidateUrlField === 'function' && window.wpepValidateUrlField( urlInput, true )) {
 								wpepError = '';
-								current.find( '.wpepError' ).remove();
 								result2 = true;
-								// console.log('input value: '+ current.find('input').not(':input[type="email"]').val());
+							} else {
+								result2 = false;
+							}
+						}
+
+						if (current.find( 'input[type="tel"]' ).length > 0) {
+							var telInput = current.find( 'input[type="tel"]' ).first();
+							if (typeof window.wpepValidateTelField === 'function' && window.wpepValidateTelField( telInput, current.hasClass( 'wpep-required' ) )) {
+								wpepError = '';
+								result2 = true;
+							} else if (typeof window.wpepValidateTelField === 'function') {
+								result2 = false;
 							}
 						}
 

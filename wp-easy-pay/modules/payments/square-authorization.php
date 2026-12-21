@@ -7,9 +7,14 @@
  * @category Wordpress_Plugin
  * @package  WP_Easy_Pay
  * @author   Author <contact@apiexperts.io>
- * @license  https://opensource.org/licenses/MIT MIT License
+ * @license  https://www.gnu.org/licenses/gpl-2.0.html GPL-2.0-or-later
  * @link     http://wpeasypay.com/
  */
+
+
+if ( ! defined( 'ABSPATH' ) ) {
+	exit;
+}
 
 add_action( 'admin_init', 'wpep_authorize_with_square' );
 add_action( 'admin_init', 'wpep_square_callback_success' );
@@ -176,6 +181,7 @@ function wpep_square_callback_success() {
 					'location_id'   => $location->id,
 					'location_name' => $location->name,
 					'currency'      => $location->currency,
+					'country'       => isset( $location->country ) ? $location->country : '',
 
 				);
 

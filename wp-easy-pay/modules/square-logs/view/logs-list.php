@@ -7,17 +7,24 @@ global $wpdb;
 $table_name = $wpdb->prefix . 'wpep_square_logs';
 
 // phpcs:ignore WordPress.DB.PreparedSQL.InterpolatedNotPrepared, WordPress.DB.DirectDatabaseQuery.NoCaching
-$logs = $wpdb->get_results( "SELECT * FROM {$table_name} ORDER BY datetime DESC LIMIT 50" );
+$logs     = $wpdb->get_results( "SELECT * FROM {$table_name} ORDER BY datetime DESC LIMIT 50" );
+$has_logs = ! empty( $logs );
 
 require_once plugin_dir_path( __FILE__ ) . '../logs-formatting.php';
 
 ?>
 <div class="logsListMain"> 
 	<?php echo '<h2 class="mainHeadings">' . esc_html__( 'Square Connection Logs', 'wp_easy_pay' ) . '</h2>'; ?>
-	<br>
-	<button id="wpep-clear-logs-btn" class="button clearLogBtn">
-		<?php esc_html_e( 'Clear All Logs', 'wp_easy_pay' ); ?>
-	</button>
+	<div class="wpep-logs-clear-actions">
+		<button
+			type="button"
+			id="wpep-clear-logs-btn"
+			class="button clearLogBtn<?php echo $has_logs ? '' : ' clearLogBtn--disabled'; ?>"
+			<?php echo $has_logs ? '' : ' disabled'; ?>
+		>
+			<?php esc_html_e( 'Clear All Logs', 'wp_easy_pay' ); ?>
+		</button>
+	</div>
 	<div class="logsTableWrapper">
 		<table class="logsTable">
 			<thead>

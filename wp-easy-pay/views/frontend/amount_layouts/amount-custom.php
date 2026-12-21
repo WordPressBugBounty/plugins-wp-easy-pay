@@ -6,6 +6,11 @@
  * @package WP_Easy_Pay
  */
 
+
+if ( ! defined( 'ABSPATH' ) ) {
+	exit;
+}
+
 $wpep_square_payment_box_1 = get_post_meta( $wpep_current_form_id, 'wpep_square_payment_box_1', true );
 $wpep_square_payment_box_2 = get_post_meta( $wpep_current_form_id, 'wpep_square_payment_box_2', true );
 $wpep_square_payment_box_3 = get_post_meta( $wpep_current_form_id, 'wpep_square_payment_box_3', true );
@@ -25,10 +30,10 @@ $currency_symbol_type            = ! empty( get_post_meta( $wpep_current_form_id
 	<?php
 
 	$show_other = false;
-	if ( 'on' !== $wpep_square_user_defined_amount && '' === $wpep_square_payment_box_1 && '' === $wpep_square_payment_box_2 && '' === $wpep_square_payment_box_3 && '' === $wpep_square_payment_box_4 ) {
+	if ( 'on' === $wpep_square_user_defined_amount && '' === $wpep_square_payment_box_1 && '' === $wpep_square_payment_box_2 && '' === $wpep_square_payment_box_3 && '' === $wpep_square_payment_box_4 ) {
 		$show_other = true;
 
-		if ( '' === $wpep_square_payment_min && '' === $wpep_square_payment_min ) {
+		if ( '' === $wpep_square_payment_min && '' === $wpep_square_payment_max ) {
 
 			$wpep_square_payment_min = 1;
 			$wpep_square_payment_max = 50000;
@@ -36,7 +41,7 @@ $currency_symbol_type            = ! empty( get_post_meta( $wpep_current_form_id
 		}
 	} else {
 
-		echo '<label class="selectAmount">*Select Amount</label>';
+		echo '<label class="selectAmount">Select Amount<span class="fieldReq">*</span></label>';
 	}
 
 	?>
@@ -152,13 +157,8 @@ endif;
 
 	</div>
 
-	<div class="selection showPayment" 
-	<?php
-	if ( ! $show_other ) {
-		echo 'style="display: none;"';
-	}
-	?>
-	>
+	<?php if ( 'on' === $wpep_square_user_defined_amount ) : ?>
+	<div class="selection showPayment<?php echo $show_other ? ' shcusIn' : ''; ?>">
 		<div class="otherpInput">
 
 			<input class="form-control text-center customPayment otherPayment other-<?php echo esc_attr( $wpep_current_form_id ); ?>"
@@ -170,4 +170,5 @@ endif;
 
 		</div>
 	</div>
+	<?php endif; ?>
 </div>

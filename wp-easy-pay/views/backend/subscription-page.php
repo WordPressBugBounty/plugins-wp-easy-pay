@@ -8,6 +8,11 @@
  * @package WP EasyPay
  */
 
+
+if ( ! defined( 'ABSPATH' ) ) {
+	exit;
+}
+
 ?>
 <div class="wpeasyPay-dashboard">
 	<div class="contentWrap wpeasyPay">
@@ -69,7 +74,7 @@
 				</div>
 			</div>
 			<div class="integration_button_div">
-				<a href="https://wpeasypay.com/pricing?utm_source=plugin&utm_medium=subscription_payment" target="_blank" rel="noopener noreferrer" class="wpep-no-save-popup">
+				<a href="https://wpeasypay.com/pricing" target="_blank" rel="noopener noreferrer" class="wpep-no-save-popup">
 					<button type="button" class="upgradeBtn">
 						Upgrade Now <img src="<?php echo esc_url( WPEP_ROOT_URL . 'assets/backend/img/upgrade-btn-arrow.png' ); ?>" class="" /> 
 					</button>

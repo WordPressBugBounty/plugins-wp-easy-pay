@@ -7,9 +7,14 @@
  * @category Wordpress_Plugin
  * @package  WP_Easy_Pay
  * @author   Author <contact@apiexperts.io>
- * @license  https://opensource.org/licenses/MIT MIT License
+ * @license  https://www.gnu.org/licenses/gpl-2.0.html GPL-2.0-or-later
  * @link     http://wpeasypay.com/
  */
+
+
+if ( ! defined( 'ABSPATH' ) ) {
+	exit;
+}
 
 add_action( 'init', 'wpep_create_payment_forms_post_type' );
 add_filter( 'manage_wp_easy_pay_posts_columns', 'wpep_modify_column_names_payment_forms' );
@@ -361,7 +366,7 @@ if ( ! function_exists( 'wpep_onboarding_admin_head_preconnect' ) ) {
 			return;
 		}
 
-		echo '<link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin>' . "\n"; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped
+		return;
 	}
 }
 
@@ -381,7 +386,7 @@ if ( ! function_exists( 'wpep_onboarding_admin_assets' ) ) {
 		if ( wpep_should_enqueue_onboarding_bootstrap() ) {
 			wp_enqueue_style(
 				'wpep-onboarding-bootstrap-cdn',
-				'https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css',
+				WPEP_ROOT_URL . 'assets/backend/vendor/bootstrap/bootstrap.min.css',
 				array(),
 				'5.3.3'
 			);
@@ -1181,8 +1186,9 @@ function wpep_save_add_form_fields( $post_ID, $post, $update ) {  // phpcs:ignor
 		update_post_meta( $post_ID, 'wpep_donation_goal_switch', ( isset( $post_custom['wpep_donation_goal_switch'] ) ? sanitize_text_field( $post_custom['wpep_donation_goal_switch'] ) : '' ) );
 		update_post_meta( $post_ID, 'wpep_donation_goal_amount', ( isset( $post_custom['wpep_donation_goal_amount'] ) ? sanitize_text_field( $post_custom['wpep_donation_goal_amount'] ) : '' ) );
 		update_post_meta( $post_ID, 'wpep_donation_goal_message_switch', ( isset( $post_custom['wpep_donation_goal_message_switch'] ) ? sanitize_text_field( $post_custom['wpep_donation_goal_message_switch'] ) : '' ) );
-		update_post_meta( $post_ID, 'wpep_donation_goal_message', ( isset( $post_custom['wpep_donation_goal_message'] ) ? sanitize_text_field( $post_custom['wpep_donation_goal_message'] ) : '' ) );
+		update_post_meta( $post_ID, 'wpep_donation_goal_message', ( isset( $post_custom['wpep_donation_goal_message'] ) ? sanitize_textarea_field( wp_unslash( $post_custom['wpep_donation_goal_message'] ) ) : '' ) );
 		update_post_meta( $post_ID, 'wpep_donation_goal_form_close', ( isset( $post_custom['wpep_donation_goal_form_close'] ) ? sanitize_text_field( $post_custom['wpep_donation_goal_form_close'] ) : '' ) );
+		update_post_meta( $post_ID, 'wpep_donation_goal_closed_message', ( isset( $post_custom['wpep_donation_goal_closed_message'] ) ? sanitize_textarea_field( wp_unslash( $post_custom['wpep_donation_goal_closed_message'] ) ) : '' ) );
 		update_post_meta( $post_ID, 'wpep_mailchimp_audience', ( isset( $post_custom['wpep_mailchimp_audience'] ) ? sanitize_text_field( $post_custom['wpep_mailchimp_audience'] ) : '' ) );
 
 		update_post_meta( $post_ID, 'wpep_dropdown_amounts', isset( $dropdown_amounts_with_labels ) ? $dropdown_amounts_with_labels : '' );
@@ -1872,7 +1878,7 @@ add_action( 'admin_footer', function () {
 						</div>
 					</div>
 					<div class="integration_button_div">
-						<a href="https://wpeasypay.com/pricing?utm_source=plugin&utm_medium=reports_page_export" target="_blank" rel="noopener noreferrer" class="wpep-no-save-popup">
+						<a href="https://wpeasypay.com/pricing" target="_blank" rel="noopener noreferrer" class="wpep-no-save-popup">
 							<button type="button" class="upgradeBtn">
 								Upgrade Now <img src="<?php echo esc_url( WPEP_ROOT_URL . 'assets/backend/img/upgrade-btn-arrow.png' ); ?>" class="" /> 
 							</button>

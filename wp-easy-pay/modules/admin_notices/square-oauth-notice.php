@@ -6,6 +6,11 @@
  * @package WP_Easy_Pay
  */
 
+
+if ( ! defined( 'ABSPATH' ) ) {
+	exit;
+}
+
 /**
  * Display an admin notice to connect Square account.
  *
@@ -29,7 +34,7 @@ function wpep_square_oauth_admin_notice() {
 			<?php
 			// translators: Link to connect Square account in WP Easy Pay settings: %s is a placeholder for Connect Square URL.
 			printf(
-				wp_kses_post( 'Seems like you have not connected your Square account yet. <a href="%s" class="btn btn-primary"> Connect Square </a>', 'wp-easy-pay' ),
+				wp_kses_post( 'Seems like you have not connected your Square account yet. <a href="%s" class="btn btn-primary"> Connect Square </a>', 'wp_easy_pay' ),
 				esc_url(
 					wp_nonce_url(
 						admin_url( 'admin.php?page=wpep-settings&wpep_admin_url=admin.php&wpep_prepare_connection_call=1&wpep_page_post=global' ),

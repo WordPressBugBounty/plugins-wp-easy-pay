@@ -1,5 +1,10 @@
 <?php
 
+
+if ( ! defined( 'ABSPATH' ) ) {
+	exit;
+}
+
 // Mask + format request body before display
 function wpep_format_request_body_for_display( $request ) {
 	if ( is_serialized( $request ) ) {

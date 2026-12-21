@@ -13,6 +13,11 @@
  * License: [License information, e.g., GPL-2.0+]
  */
 
+
+if ( ! defined( 'ABSPATH' ) ) {
+	exit;
+}
+
 $_SESSION['URL'] = false;
 
 global $post;
@@ -146,21 +151,10 @@ if ( 'on' === $wpep_open_in_popup ) {
 	$button_txt  = ! empty( $get_btn_val ) ? $get_btn_val : esc_html__( 'Open Form' );
 	?>
 
-	<div style="position:relative">
+	<div style="position:relative; --wpep-theme-color:#<?php echo esc_html( get_post_meta( $wpep_current_form_id, 'wpep_form_theme_color', true ) ); ?>;">
 	<?php
-	if ( 'donation' === $payment_type && 'checked' === $wpep_donation_goal_switch && ! empty( trim( $wpep_donation_goal_amount ) ) ) {
-		$wpep_donation_goal_amount   = floatval( $wpep_donation_goal_amount );
-		$wpep_donation_goal_achieved = floatval( $wpep_donation_goal_achieved );
-		if ( $wpep_donation_goal_achieved >= $wpep_donation_goal_amount ) {
-			if ( 'checked' === $wpep_donation_goal_form_close ) {
-
-				if ( 'checked' === $wpep_donation_goal_message_switch && ! empty( trim( $wpep_donation_goal_message ) ) ) {
-					?>
-					<p class="doantionGoalAchieved"><?php echo esc_html( $wpep_donation_goal_message ); ?></p>
-					<?php
-				}
-			}
-		}
+	if ( wpep_is_donation_goal_closed_for_display( $payment_type, $wpep_donation_goal_switch, $wpep_donation_goal_amount, $wpep_donation_goal_achieved, $wpep_donation_goal_form_close ) ) {
+		wpep_render_donation_goal_closed_message( $wpep_current_form_id, false );
 	}
 	?>
 
@@ -239,21 +233,8 @@ if ( 'on' === $wpep_open_in_popup ) {
 		<section class="wizard-section <?php echo esc_html( $shadow_class ); ?>" style="visibility:hidden">
 			<div class="form-wizard">
 				<?php
-				if ( 'donation' === $payment_type && 'checked' === $wpep_donation_goal_switch && ! empty( trim( $wpep_donation_goal_amount ) ) ) {
-					$wpep_donation_goal_amount   = floatval( $wpep_donation_goal_amount );
-					$wpep_donation_goal_achieved = floatval( $wpep_donation_goal_achieved );
-					if ( $wpep_donation_goal_achieved >= $wpep_donation_goal_amount ) {
-						if ( 'checked' === $wpep_donation_goal_form_close ) {
-
-							if ( 'checked' === $wpep_donation_goal_message_switch && ! empty( trim( $wpep_donation_goal_message ) ) ) {
-								?>
-								<p class="doantionGoalAchieved"><?php echo esc_html( $wpep_donation_goal_message ); ?></p>
-								<?php
-							} else {
-								echo '<p class="doantionGoalAchieved"></p>';
-							}
-						}
-					}
+				if ( wpep_is_donation_goal_closed_for_display( $payment_type, $wpep_donation_goal_switch, $wpep_donation_goal_amount, $wpep_donation_goal_achieved, $wpep_donation_goal_form_close ) ) {
+					wpep_render_donation_goal_closed_message( $wpep_current_form_id, true );
 				}
 				?>
 				<form action="" method="post" role="form" class="wpep_payment_form"
@@ -392,34 +373,10 @@ if ( 'on' === $wpep_open_in_popup ) {
 							require WPEP_ROOT_PATH . 'views/frontend/donation-payment-form.php';
 
 						}
-						if ( wepp_fs()->is__premium_only() ) {
-							if ( 'subscription' === $payment_type ) {
-
-								require WPEP_ROOT_PATH . 'views/frontend/subscription-payment-form.php';
-
-							}
-
-
-							if ( 'donation_recurring' === $payment_type ) {
-
-								require WPEP_ROOT_PATH . 'views/frontend/subscription-payment-form.php';
-
-							}
-
-							if ( 'one_time_recurring' === $payment_type ) {
-
-								require WPEP_ROOT_PATH . 'views/frontend/one-time-recurring-payment-form.php';
-
-							}
-						}
+						
 						?>
 
 						<input type="hidden" name="wpep_payments" id="wpep_payments"/>
-						<?php if ( wepp_fs()->is__premium_only() ) { ?>
-							<div class="wpep_saved_cards" style="display:none">
-								<?php require WPEP_ROOT_PATH . 'views/frontend/saved-cards.php'; ?>
-							</div>
-						<?php } ?>
 					</div>
 				</form>
 			</div>

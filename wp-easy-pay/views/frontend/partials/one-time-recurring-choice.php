@@ -5,6 +5,11 @@
  * @package WP_Easy_Pay
  */
 
+
+if ( ! defined( 'ABSPATH' ) ) {
+	exit;
+}
+
 $wpep_otr_section = isset( $wpep_otr_section ) ? $wpep_otr_section : 'full';
 
 $wpep_otr_display_mode     = get_post_meta( $wpep_current_form_id, 'wpep_otr_display_mode', true );

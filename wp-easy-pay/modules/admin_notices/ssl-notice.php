@@ -6,6 +6,11 @@
  * @package WP_Easy_Pay
  */
 
+
+if ( ! defined( 'ABSPATH' ) ) {
+	exit;
+}
+
 /**
  * Displays an admin notice for SSL certificate.
  */
@@ -15,7 +20,7 @@ function wpep_ssl_admin_notice() {
 		?>
 
 	<div class="notice notice-success is-dismissible">
-		<p><?php esc_html_e( 'Seems like you do not have a valid SSL certificate installed or you are not accessing the website using HTTPS protocol.', 'wp-easy-pay' ); ?></p>
+		<p><?php esc_html_e( 'Seems like you do not have a valid SSL certificate installed or you are not accessing the website using HTTPS protocol.', 'wp_easy_pay' ); ?></p>
 	</div>
 
 		<?php

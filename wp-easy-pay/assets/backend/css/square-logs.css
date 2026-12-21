@@ -2,7 +2,7 @@
 
 a.squareLogTabs.nav-tab {
     padding: 12px 25px;
-    border-top-right-radius: 30px;
+    border-top-right-radius: 10px;
     border-top-left-radius: 10px;
 }
 a.squareLogTabs.nav-tab.nav-tab-active {
@@ -247,6 +247,13 @@ ease-in-out;
     padding: 1px 25px !important;
 }
 
+.wpep-logs-clear-actions {
+    display: flex;
+    justify-content: flex-end;
+    margin-top: 12px;
+    margin-bottom: 4px;
+}
+
 .clearLogBtn{
     background: #E1ECFF !important;
     color: #2065E0 !important;
@@ -255,6 +262,12 @@ ease-in-out;
     padding: 1px 15px !important;
     border-radius: 4px !important;
     font-family: Figtree;
+}
+
+.clearLogBtn:disabled,
+.clearLogBtn.clearLogBtn--disabled {
+    opacity: 0.45;
+    cursor: not-allowed;
 }
 
 .logsTable{

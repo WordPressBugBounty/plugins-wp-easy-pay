@@ -3,8 +3,8 @@ Contributors: wpexpertsio
 Donate link: https://www.paypal.com/cgi-bin/webscr?cmd=_xclick&business=pay@objects.ws&item_name=DonationForPlugin
 Tags: square payment form, credit card payments , payment form, donation form, square payments
 Requires at least: 5.6.0
-Tested up to: 7.1.5
-Stable tag: 4.5.6
+Tested up to: 7.2
+Stable tag: 4.6.0
 Requires PHP: 8.1
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
@@ -13,7 +13,7 @@ Accept Square payments, donations, and subscriptions on WordPress with a secure 
 
 == Description ==
 
-[👑 Get Pro](https://wpeasypay.com/pricing?utm_source=wordpress.org&utm_medium=wp-org-listing&utm_campaign=readme&utm_content=link_top) | [Live Demo](https://wpeasypay.com/demo?utm_source=wordpress.org&utm_medium=wp-org-listing&utm_campaign=readme&utm_content=link_top) | [Documentation](https://wpeasypay.com/documentation?utm_source=wordpress.org&utm_medium=wp-org-listing&utm_campaign=readme&utm_content=link_top) | [Support](https://objectsws.atlassian.net/servicedesk/customer/portal/2/group/2/create/9)
+[👑 Get Pro](https://wpeasypay.com/pricing/) | [Live Demo](https://wpeasypay.com/demo/) | [Documentation](https://wpeasypay.com/documentation/) | [Support](https://objectsws.atlassian.net/servicedesk/customer/portal/2/group/2/create/9)
 
 ### WP Easy Pay - Square for WordPress Plugin: Integrate Square with WordPress to Collect Payments
 
@@ -276,7 +276,7 @@ Following are a few popular use cases for WP Easy Pay payment forms that show ho
 
 Before installing [WP Easy Pay](https://wpeasypay.com/), make sure your setup meets these requirements:
 
-* **WordPress Version:** 4.5.0 or higher
+* **WordPress Version:** 5.6.0 or higher
 
 * **PHP Version:** 8.1 or higher
 
@@ -336,6 +336,72 @@ We’re glad you’re using and sharing WP Easy Pay! To keep our branding consis
 * WP-Easy-Pay (incorrect)
 * Easy Pay (incorrect)
 * EasyPay (incorrect)
+
+== External Services ==
+
+WP Easy Pay integrates with third-party services to provide payment processing, spam protection, mailing-list integration, and plugin licensing functionality. These services are only contacted when the relevant feature is configured or used.
+
+### Square
+
+WP Easy Pay uses Square to process payments, manage subscriptions, connect Square accounts, and synchronize Square products.
+
+When an administrator connects a Square account or a customer submits a payment, the plugin communicates with Square's APIs. Depending on the operation, information such as payment details, transaction information, customer details, subscription information, and Square account authorization credentials may be transmitted to Square.
+
+Square's services are subject to its own terms and privacy policy.
+
+- Service: https://squareup.com/
+- Terms of Service: https://squareup.com/us/en/legal/general/ua
+- Privacy Policy: https://squareup.com/us/en/legal/general/privacy
+
+### Google reCAPTCHA
+
+WP Easy Pay supports Google reCAPTCHA v2 and v3 to protect payment forms against spam and automated submissions.
+
+When Google reCAPTCHA is selected and configured, its scripts are loaded on pages containing protected payment forms. Verification requests are sent to Google when a visitor submits a protected form. This may include the CAPTCHA response token and the visitor's IP address.
+
+- Service: https://www.google.com/recaptcha/about/
+- Terms of Service: https://policies.google.com/terms
+- Privacy Policy: https://policies.google.com/privacy
+
+### hCaptcha
+
+WP Easy Pay supports hCaptcha as an alternative CAPTCHA provider for protecting payment forms against spam and automated submissions.
+
+When hCaptcha is selected and configured, its scripts are loaded on pages containing protected payment forms. The CAPTCHA interaction and response are handled through hCaptcha's service.
+
+- Service: https://www.hcaptcha.com/
+- Terms of Service: https://www.hcaptcha.com/terms
+- Privacy Policy: https://www.hcaptcha.com/privacy
+
+### Cloudflare Turnstile
+
+WP Easy Pay supports Cloudflare Turnstile as an alternative CAPTCHA provider for protecting payment forms against spam and automated submissions.
+
+When Turnstile is selected and configured, its script is loaded on pages containing protected payment forms. During form submission, the CAPTCHA response token and visitor's IP address may be sent to Cloudflare for verification.
+
+- Service: https://www.cloudflare.com/products/turnstile/
+- Terms of Service: https://www.cloudflare.com/terms/
+- Privacy Policy: https://www.cloudflare.com/privacypolicy/
+
+### Mailchimp
+
+WP Easy Pay provides an optional Mailchimp integration that allows administrators to connect a Mailchimp account and select an audience for payment forms.
+
+When the integration is enabled and configured, the plugin communicates with Mailchimp's API to retrieve audience information and perform the configured mailing-list integration actions. Information submitted through the relevant form may be transmitted to Mailchimp, depending on the integration configuration.
+
+- Service: https://mailchimp.com/
+- Terms of Service: https://mailchimp.com/legal/terms/
+- Privacy Policy: https://mailchimp.com/legal/privacy/
+
+### Freemius
+
+WP Easy Pay uses Freemius for plugin licensing, premium functionality, updates, and account-related services.
+
+Depending on the user's actions and the permissions granted during the Freemius opt-in process, information such as the site URL, plugin and WordPress environment details, and account or licensing information may be transmitted to Freemius.
+
+- Service: https://freemius.com/
+- Terms of Service: https://freemius.com/terms/
+- Privacy Policy: https://freemius.com/privacy/
 
 == FAQ ==
 
@@ -408,9 +474,16 @@ Please report security bugs found in the source code of the undefined plugin thr
 
 == Changelog ==
 
-= 4.5.6 - 21/11/2026 =
+= 4.6.0 - 22/12/2026 =
+* Added - Revamped the frontend UI for supported payment form fields, including improved interaction and validation states.
+* Fixed - Corrected payment form layout and UI inconsistencies.
+* Fixed - Resolved compatibility issues with Query Monitor.
+* Fixed - Corrected synchronization toggle behavior when changing amount types.
+* Fixed - Improved Square Logs, Coupons, and Subscriptions table interfaces and navigation.
+* Fixed - Added validation when a Square account is not connected, preventing unsuccessful payment form submissions.
+* Improvement – Updated plugin compatibility for WordPress 7.2.
+
+= 4.5.6 - 19/11/2026 =
 Fixed - An unauthenticated path traversal vulnerability.
 
-= 4.5.5 - 14/10/2026 =
-Fixed – Security enhancement.
-Updated – Freemius SDK to the latest version.
+[View full Changelog](https://plugins.svn.wordpress.org/wp-easy-pay/trunk/changelog.txt)

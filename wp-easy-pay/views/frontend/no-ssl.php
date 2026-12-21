@@ -6,6 +6,11 @@
  * @package WP_Easy_Pay
  */
 
+
+if ( ! defined( 'ABSPATH' ) ) {
+	exit;
+}
+
 ?>
 
 <p> Sorry, your website is not using HTTPS. Please click the link below to convert your website to HTTPS.</p>

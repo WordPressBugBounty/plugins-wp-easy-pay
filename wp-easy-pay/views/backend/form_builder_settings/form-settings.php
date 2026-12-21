@@ -6,6 +6,11 @@
  * @package WP_Easy_Pay
  */
 
+
+if ( ! defined( 'ABSPATH' ) ) {
+	exit;
+}
+
 $wpep_radio_amounts         = get_post_meta( get_the_ID(), 'wpep_radio_amounts', true );
 $wpep_dropdown_amounts      = get_post_meta( get_the_ID(), 'wpep_dropdown_amounts', true );
 $price_selected             = ! empty( get_post_meta( get_the_ID(), 'PriceSelected', true ) ) ? get_post_meta( get_the_ID(), 'PriceSelected', true ) : '1';
@@ -83,6 +88,12 @@ $wpep_donation_goal_amount         = get_post_meta( get_the_ID(), 'wpep_donation
 $wpep_donation_goal_message_switch = get_post_meta( get_the_ID(), 'wpep_donation_goal_message_switch', true );
 $wpep_donation_goal_message        = get_post_meta( get_the_ID(), 'wpep_donation_goal_message', true );
 $wpep_donation_goal_form_close     = get_post_meta( get_the_ID(), 'wpep_donation_goal_form_close', true );
+$wpep_donation_goal_closed_message = get_post_meta( get_the_ID(), 'wpep_donation_goal_closed_message', true );
+if ( '' === trim( (string) $wpep_donation_goal_closed_message )
+	&& 'checked' === $wpep_donation_goal_message_switch
+	&& 'checked' === $wpep_donation_goal_form_close ) {
+	$wpep_donation_goal_closed_message = $wpep_donation_goal_message;
+}
 $wpep_enable_mailchimp             = get_option( 'wpep_enable_mailchimp', true );
 $api_key                           = get_option( 'wpep_mailchimp_api_key', false );
 $server                            = get_option( 'wpep_mailchimp_server', false );
@@ -205,17 +216,17 @@ if ( 'on' === $wpep_enable_mailchimp && $api_key && $server && class_exists( '\M
 					<span class="radio-checkmark"></span>
 					Donation payment
 					</label>
-					<label class="paymentTypes" for="paymentTypeDonationRecurring">
+					<label class="paymentTypes pro_tag" for="paymentTypeDonationRecurring">
 					<input type="radio" id="paymentTypeDonationRecurring" name="wpep_square_payment_type" value="donation" disabled>
 					<span class="radio-checkmark"></span>
 					Donation Recurring<span class="pro_tag" id="pro_tag">Pro</span>
 					</label>
-					<label class="paymentTypes" for="paymentTypeSubscription">
+					<label class="paymentTypes pro_tag" for="paymentTypeSubscription">
 					<input type="radio" id="paymentTypeSubscription" name="wpep_square_payment_type" value="donation-recurring" disabled>
 					<span class="radio-checkmark"></span>
 					Subscription Payment<span class="pro_tag" id="pro_tag">Pro</span>
 					</label>
-					<label class="paymentTypes" for="paymentTypeOneTimeRecurring">
+					<label class="paymentTypes pro_tag" for="paymentTypeOneTimeRecurring">
 					<input type="radio" id="paymentTypeOneTimeRecurring" name="wpep_square_payment_type" value="one_time_recurring" disabled>
 					<span class="radio-checkmark"></span>
 					One-Time + Recurring Payment <span class="pro_tag">Pro</span>
@@ -261,7 +272,7 @@ if ( 'on' === $wpep_enable_mailchimp && $api_key && $server && class_exists( '\M
 					</div>
 
 					<div class="form-group">						
-						<textarea class="form-control form-control-textarea" placeholder="Enter message to display after the goal amount is a achieved." name="wpep_donation_goal_message"><?php echo esc_html( $wpep_donation_goal_message ); ?></textarea>
+						<textarea class="form-control form-control-textarea" placeholder="<?php esc_attr_e( 'Enter a message to display under the organization name on the goal progress box.', 'wp_easy_pay' ); ?>" name="wpep_donation_goal_message"><?php echo esc_textarea( $wpep_donation_goal_message ); ?></textarea>
 					</div>
 
 					<div class="form-group">
@@ -269,6 +280,11 @@ if ( 'on' === $wpep_enable_mailchimp && $api_key && $server && class_exists( '\M
 							<input type="checkbox" id="wpep_donation_goal_form_close" name="wpep_donation_goal_form_close" value="checked" <?php echo esc_attr( $wpep_donation_goal_form_close ); ?> >
 							<label for="wpep_donation_goal_form_close"> Close form when goal is achieved </label>
 						</div>
+					</div>
+
+					<div class="form-group" id="donation-goal-closed-message">
+						<label for="wpep_donation_goal_closed_message"><?php esc_html_e( 'Closed form message', 'wp_easy_pay' ); ?></label>
+						<textarea class="form-control form-control-textarea" id="wpep_donation_goal_closed_message" placeholder="<?php esc_attr_e( 'Enter a message to display when the form is closed after the goal is achieved.', 'wp_easy_pay' ); ?>" name="wpep_donation_goal_closed_message"><?php echo esc_textarea( $wpep_donation_goal_closed_message ); ?></textarea>
 					</div>
 				</div>
 				<div class="form-group">
@@ -531,7 +547,7 @@ endif;
 					</div>
 				</div>
 				<div class="integration_button_div">
-					<a href="https://wpeasypay.com/pricing?utm_source=plugin&utm_medium=form_settings" target="_blank" rel="noopener noreferrer" class="wpep-no-save-popup">
+					<a href="https://wpeasypay.com/pricing" target="_blank" rel="noopener noreferrer" class="wpep-no-save-popup">
 						<button type="button" class="upgradeBtn">
 							Upgrade Now <img src="<?php echo esc_url( WPEP_ROOT_URL . 'assets/backend/img/upgrade-btn-arrow.png' ); ?>" class="" /> 
 						</button>

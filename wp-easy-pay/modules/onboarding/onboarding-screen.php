@@ -57,24 +57,16 @@ if ( ! function_exists( 'wpep_render_onboarding_screen_content' ) ) {
 					</div>
 					<p class="card-desc"><?php esc_html_e( 'Watch a 2-minute walkthrough of building your first Square payment form.', 'wp_easy_pay' ); ?></p>
 					
-					<div class="video-thumbnail wpep-onboarding-walkthrough d-flex justify-content-center align-items-center">
+					<a class="video-thumbnail wpep-onboarding-walkthrough d-flex justify-content-center align-items-center"
+						href="<?php echo esc_url( 'https://www.youtube.com/watch?v=EXXfCp4VNx8' ); ?>"
+						target="_blank"
+						rel="noopener noreferrer">
 						<div class="video-thumbnail-preview d-flex justify-content-center align-items-center w-100 h-100">
 							<div class="d-flex justify-content-center align-items-center">
 								<img src="<?php echo esc_url( WPEP_ROOT_URL . 'assets/backend/img/play-button-onboarding.png' ); ?>" class="play-btn-new" alt="<?php esc_attr_e( 'Play walkthrough video', 'wp_easy_pay' ); ?>">
 							</div>
 						</div>
-						<div class="video-thumbnail-embed d-none" aria-hidden="true">
-							<iframe
-								class="wpep-walkthrough-iframe"
-								src=""
-								data-src="<?php echo esc_url( 'https://www.youtube.com/embed/EXXfCp4VNx8?autoplay=1&mute=1' ); ?>"
-								title="<?php esc_attr_e( 'WP EasyPay | Payment Form Builder for WordPress', 'wp_easy_pay' ); ?>"
-								allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share"
-								referrerpolicy="strict-origin-when-cross-origin"
-								allowfullscreen
-							></iframe>
-						</div>
-					</div>
+					</a>
 
 					<!-- <div class="text-center mt-4 connectSquare">
 						<a href="<?php echo esc_url( admin_url( 'admin.php?page=wpep-settings' ) ); ?>" class="btn-primary wpep-btn">
@@ -141,7 +133,6 @@ if ( ! function_exists( 'wpep_render_onboarding_screen_content' ) ) {
 					</div>
 				</div>
 
-				<?php if ( function_exists( 'wepp_fs' ) && ! wepp_fs()->is__premium_only() ) : ?>
 					<!-- Card 4: Pro Features -->
 					<div class="wpep-card pro-card text-center text-white pro-features">
 						<span class="pro-badge">
@@ -195,10 +186,9 @@ if ( ! function_exists( 'wpep_render_onboarding_screen_content' ) ) {
 						</div>
 
 						<div class="mt-4">
-							<a href="https://wpeasypay.com/pricing/?utm_source=onboarding&utm_medium=banner" target="_blank" class="btn-warning wpep-btn"><?php esc_html_e( 'Get Pro Now', 'wp_easy_pay' ); ?><img src="<?php echo esc_url( WPEP_ROOT_URL . 'assets/backend/img/pro-btn-arrow.png' ); ?>" class="pro-btn-arrow" alt="WP EasyPay"></a>
+							<a href="https://wpeasypay.com/pricing/" target="_blank" class="btn-warning wpep-btn"><?php esc_html_e( 'Get Pro Now', 'wp_easy_pay' ); ?><img src="<?php echo esc_url( WPEP_ROOT_URL . 'assets/backend/img/pro-btn-arrow.png' ); ?>" class="pro-btn-arrow" alt="WP EasyPay"></a>
 						</div>
 					</div>
-				<?php endif; ?>
 
 				<!-- Card 5: Explore Our Guides -->
 				<div class="wpep-card guides-card">

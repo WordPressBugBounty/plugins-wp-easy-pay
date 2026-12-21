@@ -1,4 +1,9 @@
 <?php
+
+if ( ! defined( 'ABSPATH' ) ) {
+	exit;
+}
+
 function wpep_form_shortcode_scripts() {
 	wp_register_script( 'wpep_shortcode_block', WPEP_ROOT_URL . 'assets/backend/js/gutenberg_shortcode_block/build/index.js?rand=' . wp_rand(), array( 'wp-blocks' ), WPEP_VERSION, true );
 	wp_enqueue_script( 'wpep_shortcode_block' );

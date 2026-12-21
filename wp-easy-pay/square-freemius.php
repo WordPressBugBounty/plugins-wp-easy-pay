@@ -5,6 +5,11 @@
  * @package WP_EASY_PAY
  */
 
+
+if ( ! defined( 'ABSPATH' ) ) {
+	exit;
+}
+
 if ( ! function_exists( 'wepp_fs' ) ) {
 	/**
 	 * Create a helper function for easy SDK access.

@@ -1,5 +1,5 @@
 @charset "UTF-8";
-@import url("https://stackpath.bootstrapcdn.com/font-awesome/4.7.0/css/font-awesome.min.css");
+@import url("../../backend/vendor/font-awesome-4/css/font-awesome.min.css");
 @font-face {
   font-family: "icomoon";
   src: url("../fonts/icomoon.eot?rvheu5");
@@ -10,8 +10,8 @@
 }
 
 /* Chrome, Safari, Edge, Opera */
-input::-webkit-outer-spin-button,
-input::-webkit-inner-spin-button {
+.singlepage input::-webkit-outer-spin-button,
+.singlepage input::-webkit-inner-spin-button {
   -webkit-appearance: none;
   margin: 0;
 }
@@ -21,7 +21,7 @@ textarea:blur::placeholder {
 }
 
 /* Firefox */
-input[type="number"] {
+.singlepage input[type="number"] {
   -moz-appearance: textfield;
 }
 
@@ -84,7 +84,7 @@ input[type="number"] {
 }
 
 .singlepage .wizard-section ul,
-ol {
+.singlepage .wizard-section ol {
   margin: 0px;
   padding: 0px;
 }
@@ -114,13 +114,17 @@ ol {
   font-size: 15px;
 }
 
-.singlepage .wizard-section.wpep_form_shadow .form-wizard {
+.singlepage .wizard-section.wpep_form_shadow .form-wizard, .singlepage .wizard-section .form-wizard{
   padding: 30px;
 }
 
 /* single page layout */
 .singlepage .form-wizard-header {
   display: none;
+}
+
+.singlepage .s_ft.noMulti {
+  margin-top: 12px;
 }
 
 .singlepage .s_ft h2 {
@@ -238,10 +242,10 @@ ol {
 .singlepage .form-wizard .wizard-form-radio input[type="radio"] ~ label {
   padding-left: 0px;
   cursor: pointer;
-  margin: 0 15px;
+  margin: 0 5px;
   display: inline-block;
   color: #333 !important;
-  font-size: 15px;
+  font-size: 13px;
 }
 
 .singlepage .form-wizard .form-wizard-header {
@@ -260,13 +264,26 @@ ol {
   padding: 10px 20px;
   text-align: center;
   font-size: 16px;
-  font-weight: bold;
   border-radius: 4px;
   transition: all 0.2s ease-in-out;
   text-decoration: none !important;
   cursor: pointer;
   border: 1px solid var(--wpep-theme-color);
   font-family: 'Figtree';
+  margin-top: 5px;
+  font-weight: 600;
+}
+
+button.wpep-popup-btn {
+    background-color: var(--wpep-theme-color);
+    color: white;
+    font-size: 15px;
+    padding: 11px 20px;
+    border-radius: 20px;
+    border: none;
+    font-family: 'Figtree';
+    font-weight: 600;
+    cursor: pointer;
 }
 
 .singlepage .form-wizard .form-wizard-next-btn:hover, .singlepage .form-wizard .form-wizard-next-btn:focus, .singlepage .form-wizard .form-wizard-next-btn:active,
@@ -281,7 +298,7 @@ ol {
 .singlepage .wpep-single-form-submit-btn:active {
   background-color: var(--wpep-theme-color);
   color: #ffffff;
-  opacity: 0.8;
+  opacity: 1;
   text-decoration: none;
   box-shadow: none;
   outline: none;
@@ -495,11 +512,28 @@ ol {
 }
 
 .singlepage .form-wizard .wizard-password-eye {
+  align-items: center;
+  background: transparent;
+  border: 0;
+  color: #626269;
+  cursor: pointer;
+  display: inline-flex;
+  height: 40px;
+  justify-content: center;
+  padding: 0;
   position: absolute;
-  right: 32px;
+  right: 10px;
   top: 50%;
   transform: translateY(-50%);
-  cursor: pointer;
+  width: 40px;
+}
+
+.singlepage .form-wizard .wizard-password-eye:focus {
+  outline: none;
+}
+
+.singlepage .password-field .wpep-password-empty .wizard-password-eye {
+  color: #8b8b93;
 }
 
 .singlepage .btnGroup {
@@ -633,6 +667,7 @@ label.subscrition_cycle_label {
     font-family: 'Figtree';
     font-weight: 600;
     font-size: 20px;
+    margin: 10px 0 0 0 !important;
 }
 
 .singlepage .shopping-cart {
@@ -1255,12 +1290,15 @@ label.subscrition_cycle_label {
   margin: 0px;
   margin-bottom: 10px;
   margin-top: 10px;
+  color: var(--wpep-theme-color);;
+  font-weight: 800;
 }
 
 .singlepage .orderCompleted p {
   font-size: 16px;
   padding: 0px;
   margin: 0px;
+  font-weight: 400;
 }
 
 .singlepage .doneorder {
@@ -1354,7 +1392,7 @@ background-color: #fbfbfb;
   filter: grayscale(0%);
   opacity: 1;
   vertical-align: middle;
-      width: 20px;
+      width: 28px;
 }
 
 .singlepage ul.wpep_tabs li span {
@@ -1625,6 +1663,34 @@ background-color: #fbfbfb;
   color: #ca1818;
   background-color: #f8d7da;
   border-color: #f5c6cb;
+}
+
+.singlepage .noteInSquareConnectGlobal {
+  background: #a61b1b14;
+  padding: 15px 15px;
+  width: 100%;
+  color: #A61B1B;
+  font-size: 12px;
+  font-family: 'Figtree', sans-serif;
+  font-weight: 500;
+  border-left: 2px solid #A61B1B;
+  border-radius: 6px;
+  display: flex;
+  flex-direction: row;
+  align-content: center;
+  align-items: center;
+  margin: 20px 0;
+  box-sizing: border-box;
+}
+
+.singlepage .noteInSquareConnectGlobal img.dangerIconNotes {
+  width: 20px;
+  height: auto;
+  flex-shrink: 0;
+}
+
+.singlepage .noteInSquareConnectGlobal .noteText {
+  padding: 3px 0 3px 15px;
 }
 
 .singlepage .wpep-alert-dismissable,
@@ -1971,7 +2037,7 @@ label[data-label-show="no"] {
   padding: 0;
   display: block;
   line-height: inherit;
-  margin-top: 5px;
+  margin-top: -3px;
 }
 
 .singlepage .wpep-m-0 {
@@ -2361,81 +2427,166 @@ span.fieldReq {
 .singlepage .file-upload-wrapper {
   position: relative;
   width: 100%;
-  height: 40px;
-  border: 1px solid #b3b3b3;
-  border-radius: 4px;
+  margin-top: 10px;
   overflow: visible;
 }
 
-.singlepage .file-upload-wrapper:after {
-  content: attr(data-text);
-  font-size: 14px;
-  position: absolute;
-  top: 0;
-  left: 0;
+.singlepage .file-upload-dropzone {
+  position: relative;
+  min-height: 155px;
+  border: 2px dashed #929292;
+  border-radius: 18px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 18px;
   background: #fff;
-  padding: 10px 15px;
-  display: block;
-  width: calc(100% - 160px);
-  pointer-events: none;
-  z-index: 20;
-  line-height: 18px;
-  color: #2f2f37;
-  border-radius: 5px 10px 10px 5px;
-  font-weight: 400;
-  white-space: nowrap;
-  text-overflow: ellipsis;
-  overflow: hidden;
-  min-height: 40%;
+  box-sizing: border-box;
+  transition: border-color .2s ease, box-shadow .2s ease;
 }
 
-.singlepage .file-upload-wrapper:before {
-  content: "Upload";
-  position: absolute;
-  top: 4px;
-  right: 5px;
-  display: inline-block;
-  height: 31px;
-  background: var(--wpep-theme-color);
-  color: #fff;
-  font-weight: 700;
-  z-index: 25;
-  font-size: 14px;
-  line-height: 32px;
-  padding: 0 15px;
-  text-transform: uppercase;
-  pointer-events: none;
-  border-radius: 4px;
-  width: 90px;
+.singlepage .file-upload-button {
+  border: 1px solid #1f1f1f;
+  border-radius: 18px;
+  padding: 11px 28px;
+  color: #111;
+  background: #fff;
+  font-size: 20px;
+  line-height: 1.25;
+  font-weight: 400;
   text-align: center;
 }
 
-.singlepage .file-upload-wrapper:hover:before {
-  background: var(--wpep-theme-color);
-  opacity: 0.8;
+.singlepage .file-upload-help {
+  color: #c5c5c5;
+  font-size: 19px;
+  line-height: 1.25;
 }
 
-.singlepage .file-upload-wrapper input {
+.singlepage .file-upload-wrapper .file-upload-field {
   opacity: 0;
   position: absolute;
-  top: 0;
-  right: 0;
-  bottom: 0;
-  left: 0;
-  z-index: 99;
-  height: 40px;
+  width: 1px;
+  height: 1px;
+  top: 1px;
+  left: 1px;
+  z-index: -1;
   margin: 0;
   padding: 0;
   display: block;
+}
+
+.singlepage .file-upload-dropzone {
   cursor: pointer;
-  width: 100%;
+  position: relative;
+  z-index: 1;
+}
+
+.singlepage .file-upload-wrapper:focus-within .file-upload-dropzone,
+.singlepage .file-upload-wrapper.is-selected .file-upload-dropzone {
+  border-color: var(--wpep-theme-color, #1769ff);
+  box-shadow: 0 4px 10px rgba(0, 0, 0, .08);
+}
+
+.singlepage .file-upload-wrapper.has-error .file-upload-dropzone {
+  border-color: #a6001b;
+}
+
+.singlepage .file-upload-list {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  margin-top: 5px;
+}
+
+.singlepage .file-upload-item {
+  min-height: 74px;
+  border: 2px solid #dedede;
+  border-radius: 17px;
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  padding: 10px 20px;
+  box-sizing: border-box;
+}
+
+.singlepage .file-upload-item-icon {
+  width: 48px;
+  height: 48px;
+  border-radius: 10px;
+  background: #f4f4f4;
+  color: #aaa;
+  display: grid;
+  place-items: center;
+  font-size: 25px;
+  flex: 0 0 48px;
+}
+
+.singlepage .file-upload-item-details {
+  min-width: 0;
+  flex: 1;
+}
+
+.singlepage .file-upload-item-name {
+  color: #626262;
+  font-size: 18px;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.singlepage .file-upload-item-size {
+  color: #aaa;
+  font-size: 16px;
+  margin-top: 3px;
+}
+
+.singlepage .file-upload-remove {
+  border: 0;
+  background: transparent;
+  color: #929292;
+  cursor: pointer;
+  font-size: 26px;
+  line-height: 1;
+  padding: 8px;
+}
+
+.singlepage .file-upload-description {
+  display: block;
+  margin-top: 8px;
+  color: #929292;
+  font-size: 18px;
+}
+
+@media (max-width: 600px) {
+  .singlepage .file-upload-dropzone {
+    min-height: 135px;
+  }
+
+  .singlepage .file-upload-wrapper .file-upload-field {
+    width: 1px;
+    height: 1px;
+  }
+
+  .singlepage .file-upload-button {
+    font-size: 17px;
+  }
+
+  .singlepage .file-upload-help {
+    font-size: 15px;
+  }
+
+  .singlepage .file-upload-item {
+    padding: 8px 12px;
+  }
 }
 
 .singlepage .labelupload {
   font-size: 14px;
 }
 .singlepage .wpep-coupons {
-  margin: 0px 0px 25px 0px;
+  margin: 25px 0px 25px 0px;
   /* background: #fbfbfb;
   padding: 25px 18px 18px 18px; */
 }
@@ -2525,24 +2676,63 @@ span.fieldReq {
   font-weight: 600;
 }
 
+.singlepage .donationGoalWrapper {
+  box-sizing: border-box;
+  margin: 15px 0 !important;
+  padding: 16px 16px 14px;
+  border: 2px solid var(--wpep-theme-color);
+  border-radius: 10px;
+  background: #f2f7ff;
+  background: linear-gradient(105deg, color-mix(in srgb, var(--wpep-theme-color) 7%, white), color-mix(in srgb, var(--wpep-theme-color) 35%, white));
+  color: var(--wpep-theme-color);
+}
+.singlepage .donationGoalWrapper .s_ft {
+  margin: 0 0 12px;
+}
+.singlepage .donationGoalWrapper .s_ft h2 {
+  margin: 0 0 5px;
+  color: var(--wpep-theme-color) !important;
+  font-size: 22px;
+  line-height: 1.2;
+  font-weight: 700;
+}
+.singlepage .donationGoalWrapper .goal-message-front-view {
+  margin: 0;
+  color: var(--wpep-theme-color);
+  font-size: 14px;
+  line-height: 1.45;
+  font-weight: 700;
+}
 .singlepage span.donationGoalProgressBar {
   width: 100%;
-  display: inline-flex;
-  height: 12px;
-  background: #EEEEEE;
-  border-radius: 10px;
+  height: 16px;
+  display: flex;
+  overflow: hidden;
+  background: #fff;
+  border: 1px solid rgba(255, 255, 255, .75);
+  border-radius: 999px;
+  box-sizing: border-box;
 }
-.singlepage span.donationGoalProgressBar > span {    
-  border-radius: 10px;
-  background-color: var(--wpep-theme-color);
+.singlepage span.donationGoalProgressBar > span {
+  display: block;
+  min-width: 0;
+  border-radius: 999px;
+  background: var(--wpep-theme-color);
+  background: linear-gradient(90deg, var(--wpep-theme-color), color-mix(in srgb, var(--wpep-theme-color) 58%, white));
+  transition: width .3s ease;
 }
 .singlepage .donationGoalDetails {
-    display: block;
-    text-align: right;
-    font-weight: bold;
+  display: block;
+  margin-top: 10px;
+  color: var(--wpep-theme-color);
+  text-align: right;
+  font-size: 16px;
+  line-height: 1.3;
+  font-weight: 700;
 }
 .singlepage .donationGoalDetails small {
-  font-weight: normal;
+  font-size: 14px;
+  font-weight: 400;
 }
 .singlepage p.doantionGoalAchieved {
     position: absolute;
@@ -2605,6 +2795,14 @@ span.fieldReq {
       background-color: white;
       border: .5px solid black;
   } 
+}
+
+.singlepage .wpep-apple-pay-unavailable .apple-pay-button,
+.singlepage .wpep-apple-pay-unavailable .wallet-not-enabled.wp-square-wallet {
+  display: none !important;
+  min-height: 0 !important;
+  margin: 0 !important;
+  padding: 0 !important;
 }
 
 /* Indicates how SRC button will appear */
@@ -2674,7 +2872,7 @@ span.fieldReq {
 }
 
 .wp-square-wallet, .wp-square-wallet-ach {
-    width: 241px;
+    width: 100%;
     margin: 0 auto;
 }
 
@@ -2771,13 +2969,13 @@ button.wpep_coupon_remove_btn {
   display: flex; /* Use flexbox for alignment */
   align-items: center; /* Align items in a single line */
   gap: 8px; /* Space between icon and text */
-  border: 1px solid #4A90E2;
-  background: #E8F3FF;
-  color: #007BFF;
+  border: 1px solid var(--wpep-theme-color);
+  background: color-mix(in srgb, var(--wpep-theme-color) 8%, white);
+  color: var(--wpep-theme-color);
   padding: 8px 16px;
   border-radius: 8px;
   font-weight: bold;
-  margin: 15px 0px;
+  margin: 5px 0;
   max-width: fit-content; /* Prevents unnecessary stretching */
   flex-wrap: wrap; /* Ensures wrapping on smaller screens */
   justify-content: center; /* Center align in small screens */
@@ -2788,7 +2986,7 @@ button.wpep_coupon_remove_btn {
 /* Main Text */
 .subscrition_cycle_box .title {
   font-weight: 600;
-  color: #007BFF;
+  color: var(--wpep-theme-color);
   font-size: 18px !important;
   height: 24px !important;
   padding: 0px !important;
@@ -2798,7 +2996,7 @@ button.wpep_coupon_remove_btn {
 /* Subtext */
 .subscrition_cycle_box .subtext {
   font-size: 12px;
-  color: #777;
+  color: var(--wpep-theme-color);
   padding-top: 5px;
 }
 
@@ -2863,8 +3061,8 @@ span.couponAmountError {
   margin: 0px 0px 11px 0px;
 }
 
-.wpep-otr-choice-wrapper {
-  margin: 0 0 20px;
+.singlepage .wpep-otr-choice-wrapper {
+  margin: 20px 0 2px 0;
 }
 
 .wpep-otr-radio-group {
@@ -2941,7 +3139,7 @@ span.couponAmountError {
 }
 
 .wpep-otr-notice {
-  margin: 0;
+  margin: 15px 0;
   padding: 14px 16px;
   background: #f4f6f9;
   border-radius: 8px;
@@ -2955,4 +3153,3247 @@ span.couponAmountError {
     width: 15px;
     height: 15px;
     margin: 0px;
+}
+/* Frontend redesign base (single-page mode) */
+.singlepage {
+  --wpep-form-border: #d7dfeb;
+  --wpep-form-border-focus: #7eb0ff;
+  --wpep-form-bg: #ffffff;
+  --wpep-form-bg-idle: #f3f5f9;
+  --wpep-form-bg-filled: #f0f6ff;
+  --wpep-field-error-gap: 2px;
+  --wpep-form-label: #19213d;
+  --wpep-form-placeholder: #8d98aa;
+  --wpep-form-text: #111827;
+  --wpep-form-help: #637087;
+  --wpep-form-error: #d92d20;
+  --wpep-form-success: #16a34a;
+  --wpep-select-chevron: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='16' viewBox='0 0 16 16' fill='none'%3E%3Cpath d='M4 6L8 10L12 6' stroke='%23111827' stroke-width='1.5' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E");
+}
+
+.singlepage .form-wizard .wizard-fieldset {
+  border: 0;
+  margin: 0;
+  min-width: 0;
+  padding: 0;
+}
+
+.singlepage .fieldMainWrapper {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+
+.singlepage .wpep-field-block {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  margin: 0;
+}
+
+.singlepage .form-wizard .wizard-form-text-label,
+.singlepage .fieldMainWrapper > .wizard-form-text-label,
+.singlepage .wpep-field-block > .wizard-form-text-label,
+.singlepage .labelupload,
+.singlepage .qtylabel,
+.singlepage .subscrition_cycle_label {
+  position: static;
+  top: auto;
+  left: auto;
+  background: transparent;
+  color: var(--wpep-form-label);
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  font-family: "Figtree", sans-serif;
+  font-size: 14px;
+  font-weight: 500;
+  line-height: 20px;
+  margin: 0 0 0px;
+  padding: 0;
+  pointer-events: auto;
+  transform: none;
+  z-index: auto;
+}
+
+.singlepage .form-wizard .focus-input .wizard-form-text-label,
+.singlepage .form-wizard .date-field .wizard-form-text-label {
+  position: static;
+  top: auto;
+  left: auto;
+  background: transparent;
+  color: var(--wpep-form-label);
+  font-size: 14px;
+}
+
+.singlepage .form-wizard .form-group:not(.coupon-field):not(.termsCondition):not(.wpep-m-0) {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  margin: 0;
+}
+
+.singlepage .form-wizard .form-group .form-control,
+.singlepage .form-wizard .form-group > input.form-control,
+.singlepage .form-wizard .form-group > textarea.form-control,
+.singlepage .form-wizard .form-group > select.form-control,
+.singlepage .wpep-coupons .coupon-field input.form-control[name="wpep-coupon"] {
+  background: var(--wpep-form-bg);
+  border: 1px solid var(--wpep-form-border);
+  border-radius: 8px;
+  box-shadow: none;
+  color: var(--wpep-form-text);
+  font-family: "Figtree", sans-serif;
+  font-size: 14px;
+  height: auto;
+  line-height: 20px;
+  margin: 0;
+  min-height: 40px;
+  padding: 9px 12px;
+  width: 100%;
+}
+
+.singlepage .form-wizard .form-group .form-control:focus,
+.singlepage .wpep-coupons .coupon-field input.form-control[name="wpep-coupon"]:focus {
+  background: var(--wpep-form-bg);
+  border-color: var(--wpep-form-border-focus);
+  box-shadow: 0 0 0 3px rgba(93, 151, 255, 0.15);
+  outline: none;
+}
+
+.singlepage .fieldReq {
+  color: var(--wpep-form-error);
+  font-weight: 600;
+}
+
+.singlepage .form-group > input:not([type="checkbox"]):not([type="radio"]):not([type="button"]):not([type="submit"]),
+.singlepage .form-group > textarea,
+.singlepage .form-group > select,
+.singlepage .file-upload-wrapper .file-upload-field {
+  background: var(--wpep-form-bg);
+  border: 1px solid var(--wpep-form-border);
+  border-radius: 8px;
+  box-shadow: none;
+  color: var(--wpep-form-text);
+  font-family: "Figtree", sans-serif;
+  font-size: 14px;
+  line-height: 20px;
+  min-height: 40px;
+  padding: 9px 12px;
+  transition: border-color 0.2s ease, box-shadow 0.2s ease;
+  width: 100%;
+}
+
+.singlepage .form-group > textarea {
+  min-height: 96px;
+  resize: vertical;
+}
+
+.singlepage .form-group > input::placeholder,
+.singlepage .form-group > textarea::placeholder {
+  color: var(--wpep-form-placeholder);
+}
+
+.singlepage .form-group > input:not([type="checkbox"]):not([type="radio"]):not([type="button"]):not([type="submit"]):focus,
+.singlepage .form-group > textarea:focus,
+.singlepage .form-group > select:focus,
+.singlepage .file-upload-wrapper .file-upload-field:focus {
+  background: var(--wpep-form-bg);
+  border-color: var(--wpep-form-border-focus);
+  box-shadow: 0 0 0 3px rgba(93, 151, 255, 0.15);
+  outline: none;
+}
+
+.singlepage .form-group:not(.coupon-field):not(.termsCondition) > input.form-control:placeholder-shown:not(:focus),
+.singlepage .form-group:not(.coupon-field):not(.termsCondition) > textarea.form-control:placeholder-shown:not(:focus) {
+  background: var(--wpep-form-bg-idle);
+}
+
+.singlepage .form-group:not(.coupon-field):not(.termsCondition) > input.form-control:not(:placeholder-shown):not(:focus),
+.singlepage .form-group:not(.coupon-field):not(.termsCondition) > textarea.form-control:not(:placeholder-shown):not(:focus) {
+  background: var(--wpep-form-bg-filled);
+}
+
+.singlepage .form-group:not(.coupon-field):not(.termsCondition) > select.form-control {
+  appearance: none;
+  background-image: var(--wpep-select-chevron);
+  background-position: right 12px center;
+  background-repeat: no-repeat;
+  padding-right: 36px;
+}
+
+.singlepage .form-group:not(.coupon-field):not(.termsCondition) > select.form-control.wpep-select-empty:not(:focus):not(.wpep-select-input-error) {
+  background-color: var(--wpep-form-bg-idle);
+  color: var(--wpep-form-placeholder);
+}
+
+.singlepage .form-group:not(.coupon-field):not(.termsCondition) > select.form-control.wpep-select-has-value:not(:focus) {
+  background-color: var(--wpep-form-bg-filled);
+  color: var(--wpep-form-text);
+}
+
+.singlepage .form-group:not(.coupon-field):not(.termsCondition) > select.form-control.wpep-select-input-error,
+.singlepage .form-group:not(.coupon-field):not(.termsCondition) > select.form-control.wpep-select-input-error:focus {
+  background-color: #fff !important;
+  border-color: #8e0b21 !important;
+  box-shadow: none !important;
+  color: var(--wpep-form-text) !important;
+}
+
+.singlepage .form-group:not(.coupon-field):not(.termsCondition):not(.url-field):not(.date-field) > input.form-control.wpep-field-input-error,
+.singlepage .form-group:not(.coupon-field):not(.termsCondition):not(.url-field):not(.date-field) > input.form-control.wpep-field-input-error:focus,
+.singlepage .form-group:not(.coupon-field):not(.termsCondition) > textarea.form-control.wpep-field-input-error,
+.singlepage .form-group:not(.coupon-field):not(.termsCondition) > textarea.form-control.wpep-field-input-error:focus {
+  background-color: #fff !important;
+  border-color: #8e0b21 !important;
+  box-shadow: none !important;
+  color: var(--wpep-form-text) !important;
+}
+
+.singlepage .wpep-help-text {
+  color: var(--wpep-form-help);
+  display: block;
+  font-family: "Figtree", sans-serif;
+  font-size: 12px;
+  line-height: 16px;
+  margin-top: -3px;
+}
+
+.singlepage .wizard-form-error,
+.singlepage .wpepError,
+.singlepage .validationError,
+.singlepage .termsError {
+  color: var(--wpep-form-error);
+  font-family: "Figtree", sans-serif;
+  font-size: 12px;
+  font-weight: 500;
+  line-height: 16px;
+}
+
+/* Figma URL Field (node 1712:11109) */
+.singlepage .url-field input[type="url"].wpep-url-input-valid {
+  background: rgba(234, 242, 255, 1) !important;
+  border-color: #3b82f6 !important;
+  box-shadow: none !important;
+}
+
+.singlepage .url-field input[type="url"].wpep-url-input-valid:focus {
+  background: #fff !important;
+}
+
+.singlepage .url-field input[type="url"].wpep-url-input-error,
+.singlepage .url-field input[type="url"].wpep-url-input-error:focus {
+  background: #fff !important;
+  border-color: #8e0b21 !important;
+  box-shadow: 0 0 8px rgba(142, 11, 33, 0.12) !important;
+}
+
+.singlepage .wpepError.wpep-field-inline-error {
+  bottom: auto;
+  display: flex;
+  font-size: 12px;
+  left: auto;
+  margin-top: var(--wpep-field-error-gap);
+  margin-bottom: 0;
+  position: static;
+  width: 100%;
+}
+
+.singlepage .wpep-field-inline-error {
+  align-items: center;
+  bottom: auto;
+  color: #8e0b21;
+  display: flex;
+  font-family: "Figtree", sans-serif;
+  font-size: 12px;
+  font-weight: 500;
+  gap: 6px;
+  left: auto;
+  line-height: 16px;
+  margin-top: var(--wpep-field-error-gap);
+  margin-bottom: 0;
+  position: static;
+  width: 100%;
+}
+
+.singlepage .color-field input[type="color"].wpep-color-native {
+  display: none !important;
+}
+
+.singlepage .color-field .wpep-color-control {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  width: 100%;
+}
+
+.singlepage .color-field .wpep-color-preview {
+  align-items: center;
+  background: var(--wpep-form-bg-idle);
+  border: 1px solid var(--wpep-form-border, #d7d7dc);
+  border-radius: 8px;
+  color: #8b8b93;
+  cursor: default;
+  display: flex;
+  font-family: "Figtree", sans-serif;
+  font-size: 14px;
+  line-height: 20px;
+  min-height: 40px;
+  padding: 9px 12px;
+  width: 100%;
+}
+
+.singlepage .color-field .wpep-color-preview-text {
+  font-size: 14px;
+  line-height: 20px;
+}
+
+.singlepage .color-field .wpep-color-hex-input {
+  background: transparent;
+  border: 0;
+  box-shadow: none;
+  color: inherit;
+  flex: 1;
+  font-family: inherit;
+  font-size: inherit;
+  line-height: inherit;
+  min-width: 0;
+  outline: none;
+  padding: 0;
+  width: 100%;
+}
+
+.singlepage .color-field .wpep-color-preview-filled .wpep-color-hex-input {
+  color: inherit;
+}
+
+.singlepage .color-field .wpep-color-preview-filled {
+  color: #17171c;
+}
+
+.singlepage .color-field .wpep-color-preview-error {
+  background: #fff !important;
+  border-color: #8e0b21 !important;
+  box-shadow: none !important;
+}
+
+.singlepage .color-field .wpep-color-preview-valid:not(.wpep-color-preview-empty),
+.singlepage .color-field .wpep-color-preview-filled.wpep-color-preview-valid {
+  border-color: #3b82f6;
+  box-shadow: none;
+}
+
+.singlepage .color-field .wpep-color-picker-panel {
+  display: flex;
+  gap: 12px;
+  width: 100%;
+}
+
+.singlepage .color-field .wpep-color-sv {
+  border-radius: 10px;
+  cursor: crosshair;
+  flex: 1;
+  height: 180px;
+  min-height: 180px;
+  overflow: hidden;
+  position: relative;
+  touch-action: none;
+}
+
+.singlepage .color-field .wpep-color-hue {
+  background: linear-gradient(
+    to bottom,
+    #ff0000 0%,
+    #ffff00 17%,
+    #00ff00 33%,
+    #00ffff 50%,
+    #0000ff 67%,
+    #ff00ff 83%,
+    #ff0000 100%
+  );
+  border-radius: 10px;
+  cursor: pointer;
+  flex-shrink: 0;
+  position: relative;
+  touch-action: none;
+  width: 18px;
+}
+
+.singlepage .color-field .wpep-color-sv-thumb,
+.singlepage .color-field .wpep-color-hue-thumb {
+  border: 2px solid #fff;
+  border-radius: 50%;
+  box-shadow: 0 0 0 1px rgba(15, 23, 42, 0.25);
+  height: 16px;
+  pointer-events: none;
+  position: absolute;
+  transform: translate(-50%, -50%);
+  width: 16px;
+}
+
+.singlepage .color-field .wpep-color-hue-thumb {
+  left: 50%;
+  top: 0;
+}
+
+.singlepage .color-field input[type="color"].wpep-field-input-error {
+  border-color: #8e0b21 !important;
+  box-shadow: 0 0 8px rgba(142, 11, 33, 0.12) !important;
+}
+
+.singlepage .wpep-field-inline-error .wpep-field-error-icon {
+  flex-shrink: 0;
+  height: 16px;
+  width: 16px;
+}
+
+/* Figma Date Field (node 1696:5893) */
+.singlepage .date-field .wpep-date-control {
+  position: relative;
+}
+
+.singlepage .date-field input[type="date"].wpep-date-value {
+  display: none !important;
+}
+
+.singlepage .date-field input[type="date"].form-control,
+.singlepage .date-field .wpep-date-display {
+  background: var(--wpep-form-bg-idle);
+  border: 1px solid var(--wpep-form-border);
+  border-radius: 8px;
+  color: #17171c;
+  cursor: pointer;
+  font-family: "Figtree", sans-serif;
+  font-size: 14px;
+  line-height: 20px;
+  min-height: 40px;
+  padding: 9px 48px 9px 12px;
+}
+
+.singlepage .form-wizard .date-field .wpep-date-display:not(.wpep-date-input-valid):not(.wpep-date-input-error):not(:focus) {
+  background: var(--wpep-form-bg-idle) !important;
+}
+
+.singlepage .date-field input[type="date"]::-webkit-calendar-picker-indicator {
+  cursor: pointer;
+  height: 20px;
+  opacity: 0.65;
+  width: 20px;
+}
+
+.singlepage .date-field .wpep-date-toggle {
+  align-items: center;
+  background: transparent;
+  border: 0;
+  color: #4b4b50;
+  cursor: pointer;
+  display: flex;
+  font-size: 20px;
+  height: 40px;
+  justify-content: center;
+  padding: 0;
+  position: absolute;
+  right: 8px;
+  top: 1px;
+  width: 40px;
+}
+
+.singlepage .date-field .wpep-date-toggle:focus {
+  outline: none;
+}
+
+.singlepage .date-field input[type="date"].wpep-date-input-valid:not(:focus),
+.singlepage .date-field .wpep-date-display.wpep-date-input-valid:not(:focus) {
+  background: var(--wpep-form-bg-filled) !important;
+  border-color: #3b82f6 !important;
+  box-shadow: none !important;
+}
+
+.singlepage .date-field input[type="date"].wpep-date-input-error,
+.singlepage .date-field input[type="date"].wpep-date-input-error:focus,
+.singlepage .date-field .wpep-date-display.wpep-date-input-error,
+.singlepage .date-field .wpep-date-display.wpep-date-input-error:focus {
+  background: #fff !important;
+  border-color: #8e0b21 !important;
+  box-shadow: 0 0 8px rgba(142, 11, 33, 0.12) !important;
+}
+
+.ui-datepicker.wpep-date-picker {
+  background: #fff;
+  border: 0;
+  border-radius: 12px;
+  box-shadow: 0 5px 14px rgba(15, 23, 42, 0.2);
+  display: none;
+  font-family: "Figtree", sans-serif;
+  margin-top: 8px;
+  max-width: calc(100vw - 32px);
+  padding: 20px 24px;
+  width: 410px;
+  z-index: 100000 !important;
+}
+
+.wpep-date-picker .ui-datepicker-header {
+  align-items: center;
+  background: transparent;
+  border: 0;
+  display: flex;
+  justify-content: center;
+  margin-bottom: 14px;
+  padding: 0;
+  position: relative;
+}
+
+.wpep-date-picker .ui-datepicker-title {
+  color: #202026;
+  font-size: 16px;
+  font-weight: 500;
+  line-height: 28px;
+}
+
+.wpep-date-picker .ui-datepicker-title select {
+  appearance: auto;
+  background: #fff;
+  border: 1px solid #d8dadd;
+  border-radius: 6px;
+  color: #202026;
+  cursor: pointer;
+  font-family: "Figtree", sans-serif;
+  font-size: 14px;
+  height: 32px;
+  margin: 0 3px;
+  padding: 0 6px;
+}
+
+.wpep-date-picker .ui-datepicker-title select:focus {
+  border-color: #3b82f6;
+  outline: none;
+}
+
+.wpep-date-picker .ui-datepicker-prev,
+.wpep-date-picker .ui-datepicker-next {
+  align-items: center;
+  color: #56565c;
+  cursor: pointer;
+  display: flex;
+  height: 28px;
+  justify-content: center;
+  position: absolute;
+  text-decoration: none;
+  top: 0;
+  width: 28px;
+}
+
+.wpep-date-picker .ui-datepicker-prev {
+  left: 0;
+}
+
+.wpep-date-picker .ui-datepicker-next {
+  right: 0;
+}
+
+.wpep-date-picker .ui-datepicker-prev span,
+.wpep-date-picker .ui-datepicker-next span {
+  display: none;
+}
+
+.wpep-date-picker .ui-datepicker-prev::after,
+.wpep-date-picker .ui-datepicker-next::after {
+  font-family: Arial, sans-serif;
+  font-size: 28px;
+  font-weight: 300;
+  line-height: 1;
+}
+
+.wpep-date-picker .ui-datepicker-prev::after {
+  content: "‹";
+}
+
+.wpep-date-picker .ui-datepicker-next::after {
+  content: "›";
+}
+
+.wpep-date-picker table {
+  border: 0;
+  border-collapse: collapse;
+  margin: 0;
+  table-layout: fixed;
+  width: 100%;
+}
+
+.wpep-date-picker th {
+  border: 0;
+  color: #626269;
+  font-size: 14px;
+  font-weight: 400;
+  padding: 6px 0 10px;
+  text-align: center;
+}
+
+.wpep-date-picker td {
+  border: 0;
+  padding: 2px;
+  text-align: center;
+}
+
+.wpep-date-picker td a,
+.wpep-date-picker td span {
+  align-items: center;
+  background: transparent;
+  border: 1px solid transparent;
+  border-radius: 9px;
+  color: #29292f;
+  display: flex;
+  font-size: 14px;
+  height: 36px;
+  justify-content: center;
+  padding: 0;
+  text-align: center;
+  text-decoration: none;
+}
+
+.wpep-date-picker td a:hover {
+  background: #f1f5f9;
+}
+
+.wpep-date-picker td.ui-datepicker-current-day a {
+  background: rgba(234, 242, 255, 1);
+  border-color: #3b82f6;
+  color: #29292f;
+}
+
+/* Figma Telephone Field (node 1696:5654) — two separate boxes */
+.singlepage .tel-field .wpep-phone-control {
+  align-items: center;
+  background: transparent;
+  border: 0;
+  box-shadow: none;
+  display: flex;
+  gap: 8px;
+  min-height: 40px;
+  overflow: visible;
+  position: relative;
+  width: 100%;
+}
+
+.singlepage .tel-field .wpep-phone-country {
+  flex: 0 0 auto;
+  position: relative;
+}
+
+.singlepage .tel-field .wpep-phone-country-trigger {
+  align-items: center;
+  background: var(--wpep-form-bg-idle);
+  border: 1px solid var(--wpep-form-border);
+  border-radius: 8px;
+  box-sizing: border-box;
+  color: #29292f;
+  cursor: pointer;
+  display: inline-flex;
+  gap: 6px;
+  height: 40px;
+  margin: 0;
+  min-height: 40px;
+  padding: 0 10px;
+}
+
+.singlepage .tel-field .wpep-phone-country-trigger:focus {
+  outline: none;
+}
+
+.singlepage .tel-field .wpep-phone-country-trigger .fa {
+  color: #626269;
+  font-size: 12px;
+}
+
+.singlepage .tel-field .wpep-phone-flag {
+  font-size: 18px;
+  line-height: 1;
+}
+
+.singlepage .tel-field .wpep-phone-number-box {
+  align-items: stretch;
+  background: var(--wpep-form-bg-idle);
+  border: 1px solid var(--wpep-form-border);
+  border-radius: 8px;
+  box-sizing: border-box;
+  display: flex;
+  flex: 1 1 auto;
+  min-height: 40px;
+  min-width: 0;
+}
+
+.singlepage .tel-field .wpep-phone-number {
+  background: transparent !important;
+  border: 0 !important;
+  border-radius: 8px !important;
+  box-shadow: none !important;
+  flex: 1 1 auto;
+  font-family: "Figtree", sans-serif;
+  font-size: 14px;
+  height: 40px;
+  line-height: 20px;
+  max-height: 40px;
+  min-height: 40px;
+  padding: 9px 12px;
+  width: 100%;
+}
+
+.singlepage .tel-field .wpep-phone-number:focus {
+  box-shadow: none !important;
+  outline: none;
+}
+
+.singlepage .tel-field .wpep-phone-control:focus-within:not(.wpep-phone-input-error) .wpep-phone-country-trigger,
+.singlepage .tel-field .wpep-phone-control:focus-within:not(.wpep-phone-input-error) .wpep-phone-number-box {
+  background: #fff;
+  border-color: var(--wpep-form-border-focus);
+  box-shadow: 0 0 0 3px rgba(93, 151, 255, 0.15);
+}
+
+.singlepage .tel-field .wpep-phone-country.is-open .wpep-phone-country-trigger {
+  border-color: var(--wpep-form-border-focus);
+}
+
+.singlepage .tel-field .wpep-phone-country-panel {
+  background: #fff;
+  border: 1px solid var(--wpep-form-border);
+  border-radius: 10px;
+  box-shadow: 0 8px 24px rgba(15, 23, 42, 0.12);
+  display: none;
+  left: 0;
+  margin-top: 6px;
+  max-height: 240px;
+  overflow-y: auto;
+  position: absolute;
+  top: 100%;
+  width: 280px;
+  z-index: 20;
+}
+
+.singlepage .tel-field .wpep-phone-country.is-open .wpep-phone-country-panel {
+  display: block;
+}
+
+.singlepage .tel-field .wpep-phone-country-list {
+  list-style: none;
+  margin: 0;
+  padding: 6px 0;
+}
+
+.singlepage .tel-field .wpep-phone-country-option {
+  align-items: center;
+  cursor: pointer;
+  display: flex;
+  gap: 10px;
+  padding: 10px 14px;
+}
+
+.singlepage .tel-field .wpep-phone-country-option:hover {
+  background: #f8fafc;
+}
+
+.singlepage .tel-field .wpep-phone-country-option.is-selected {
+  background: rgba(234, 242, 255, 1);
+}
+
+.singlepage .tel-field .wpep-phone-country-name {
+  color: #29292f;
+  flex: 1 1 auto;
+  font-size: 14px;
+}
+
+.singlepage .tel-field .wpep-phone-country-dial {
+  color: #626269;
+  font-size: 14px;
+}
+
+.singlepage .tel-field .wpep-phone-control.wpep-phone-input-valid:not(.wpep-phone-input-error):not(:focus-within) .wpep-phone-country-trigger,
+.singlepage .tel-field .wpep-phone-control.wpep-phone-input-valid:not(.wpep-phone-input-error):not(:focus-within) .wpep-phone-number-box {
+  background: var(--wpep-form-bg-filled);
+  border-color: #3b82f6;
+  box-shadow: none;
+}
+
+.singlepage .tel-field .wpep-phone-country-option.is-selected::after {
+  color: #3b82f6;
+  content: "\2713";
+  font-size: 14px;
+  margin-left: auto;
+}
+
+.singlepage .tel-field .wpep-phone-control.wpep-phone-input-error .wpep-phone-country-trigger,
+.singlepage .tel-field .wpep-phone-control.wpep-phone-input-error .wpep-phone-number-box {
+  background: #fff;
+  border-color: #8e0b21;
+  box-shadow: none;
+}
+
+.singlepage .form-wizard .tel-field .wpep-phone-number {
+  background: transparent !important;
+  border: 0 !important;
+  height: 40px;
+  max-height: 40px;
+  min-height: 40px;
+}
+
+/* Figma Number Field — extra field stepper */
+.singlepage .number-field .wpep-number-control {
+  align-items: stretch;
+  background: var(--wpep-form-bg-idle);
+  border: 1px solid var(--wpep-form-border);
+  border-radius: 8px;
+  display: flex;
+  min-height: 40px;
+  position: relative;
+  width: 100%;
+}
+
+.singlepage .number-field .wpep-number-control.wpep-number-focused:not(.wpep-number-input-error) {
+  background: #fff;
+  border-color: var(--wpep-form-border-focus);
+  box-shadow: 0 0 0 3px rgba(93, 151, 255, 0.15);
+}
+
+.singlepage .number-field .wpep-number-control.wpep-number-has-value:not(.wpep-number-focused):not(.wpep-number-input-error) {
+  background: var(--wpep-form-bg-filled);
+  border-color: #3b82f6;
+}
+
+.singlepage .number-field .wpep-number-control.wpep-number-input-error,
+.singlepage .number-field .wpep-number-control.wpep-number-input-error.wpep-number-focused {
+  background: #fff;
+  border-color: #8e0b21;
+  box-shadow: none;
+}
+
+.singlepage .number-field .wpep-number-input {
+  background: transparent !important;
+  border: 0 !important;
+  box-shadow: none !important;
+  color: var(--wpep-form-text);
+  flex: 1 1 auto;
+  font-family: "Figtree", sans-serif;
+  font-size: 14px;
+  line-height: 20px;
+  min-height: 40px;
+  padding: 9px 44px 9px 12px;
+  width: 100%;
+}
+
+.singlepage .number-field .wpep-number-input:focus {
+  box-shadow: none !important;
+  outline: none;
+}
+
+.singlepage .number-field .wpep-number-input::placeholder {
+  color: var(--wpep-form-placeholder);
+}
+
+.singlepage .number-field .wpep-number-stepper {
+  align-items: center;
+  display: flex;
+  flex: 0 0 30px;
+  flex-direction: column;
+  height: 100%;
+  justify-content: center;
+  position: absolute;
+  right: 8px;
+  top: 0;
+  width: 30px;
+}
+
+.singlepage .number-field .wpep-number-step-up,
+.singlepage .number-field .wpep-number-step-down {
+  align-items: center;
+  background: #dfe1e5;
+  border: 0;
+  color: #626269;
+  cursor: pointer;
+  display: flex;
+  flex: 0 0 auto;
+  justify-content: center;
+  padding: 1px;
+  width: 70%;
+}
+
+.singlepage .number-field .wpep-number-step-up {
+  border-radius: 3px;
+  margin: 2px 0 0 -2px;
+}
+
+.singlepage .number-field .wpep-number-step-down {
+  border-radius: 3px;
+  margin: 0 0 2px -2px;
+}
+
+.singlepage .number-field .wpep-number-step-up .fa,
+.singlepage .number-field .wpep-number-step-down .fa {
+  font-size: 10px;
+  line-height: 1;
+}
+
+.singlepage .number-field .wpep-number-step-up:hover,
+.singlepage .number-field .wpep-number-step-down:hover {
+  background: #e2e7ef;
+  color: #29292f;
+}
+
+.singlepage .number-field .wpep-number-step-up:focus,
+.singlepage .number-field .wpep-number-step-down:focus {
+  outline: none;
+}
+
+.singlepage .number-field .wpep-number-control + .wpep-field-inline-error,
+.singlepage .number-field .wpep-number-control + .wpepError,
+.singlepage .number-field > .wpep-field-inline-error,
+.singlepage .number-field > .wpepError {
+  margin-top: var(--wpep-field-error-gap);
+  width: 100%;
+}
+
+.singlepage .form-wizard .number-field .wpep-number-input {
+  background: transparent !important;
+  border: 0 !important;
+  box-shadow: none !important;
+  height: 40px;
+  max-height: 40px;
+  min-height: 40px;
+}
+
+/* Figma Password Field */
+.singlepage .password-field .wpep-password-control {
+  align-items: stretch;
+  background: var(--wpep-form-bg-idle);
+  border: 1px solid var(--wpep-form-border);
+  border-radius: 8px;
+  display: flex;
+  min-height: 40px;
+  position: relative;
+  width: 100%;
+}
+
+.singlepage .password-field .wpep-password-control > .wpepError,
+.singlepage .password-field .wpep-password-control > .wpep-field-inline-error {
+  display: none !important;
+}
+
+.singlepage .password-field .wpep-password-control.wpep-password-focused {
+  background: #fff;
+  border-color: #3b82f6;
+  box-shadow: 0 0 0 3px rgba(93, 151, 255, 0.15);
+}
+
+.singlepage .password-field .wpep-password-control.wpep-password-has-value:not(.wpep-password-focused):not(.wpep-password-visible):not(.wpep-password-input-error):not(.wpep-password-input-strong) {
+  background: var(--wpep-form-bg-filled);
+  border-color: #3b82f6;
+}
+
+.singlepage .password-field .wpep-password-control.wpep-password-visible:not(.wpep-password-input-error):not(.wpep-password-input-strong) {
+  background: #fff;
+  border-color: #3b82f6;
+}
+
+.singlepage .password-field .wpep-password-control.wpep-password-input-error {
+  background: #fff;
+  border-color: #8e0b21;
+  box-shadow: none;
+}
+
+.singlepage .password-field .wpep-password-control.wpep-password-input-strong:not(.wpep-password-input-error) {
+  background: #f0fdf4;
+  border-color: #16a34a;
+  box-shadow: none;
+}
+
+.singlepage .password-field .wpep-password-control.wpep-password-input-weak:not(.wpep-password-input-error):not(.wpep-password-focused) {
+  background: var(--wpep-form-bg-filled);
+  border-color: #3b82f6;
+}
+
+.singlepage .password-field .wpep-password-input {
+  background: transparent !important;
+  border: 0 !important;
+  border-radius: 8px;
+  box-shadow: none !important;
+  color: var(--wpep-form-text);
+  flex: 1 1 auto;
+  font-size: 14px;
+  line-height: 20px;
+  min-height: 40px;
+  padding: 9px 48px 9px 12px;
+  width: 100%;
+}
+
+.singlepage .password-field .wpep-password-input:focus {
+  box-shadow: none !important;
+  outline: none;
+}
+
+.singlepage .password-field .wpep-password-input::placeholder {
+  color: var(--wpep-form-placeholder);
+}
+
+.singlepage .password-field .wpep-password-control + .wpep-field-inline-error,
+.singlepage .password-field .wpep-password-control + .wpep-password-feedback,
+.singlepage .password-field .wpep-password-hint + .wpep-field-inline-error,
+.singlepage .password-field .wpep-password-hint + .wpep-password-feedback,
+.singlepage .password-field > .wpep-field-inline-error,
+.singlepage .password-field > .wpep-password-feedback {
+  margin-top: var(--wpep-field-error-gap);
+  width: 100%;
+}
+
+.singlepage .wpep-password-feedback {
+  align-items: center;
+  color: #16a34a;
+  display: flex;
+  font-family: "Figtree", sans-serif;
+  font-size: 12px;
+  font-weight: 500;
+  gap: 6px;
+  line-height: 16px;
+}
+
+.singlepage .wpep-password-feedback-success {
+  color: #16a34a;
+}
+
+.singlepage .wpep-password-feedback-weak {
+  color: #8e0b21;
+}
+
+.singlepage .wpep-password-feedback-icon {
+  align-items: center;
+  border: 1.5px solid currentColor;
+  border-radius: 50%;
+  display: inline-flex;
+  flex-shrink: 0;
+  font-size: 10px;
+  font-weight: 700;
+  height: 16px;
+  justify-content: center;
+  line-height: 1;
+  width: 16px;
+}
+
+.singlepage .wpep-password-feedback-icon-weak {
+  font-size: 11px;
+}
+
+.singlepage .wpep-success-message {
+  color: var(--wpep-form-success);
+}
+
+.singlepage .wpep-payment-methods {
+  margin-top: 15px;
+}
+
+.singlepage .wpep-payment-methods .wpep-payment-method-heading {
+  margin: 0 0 10px;
+}
+
+.singlepage .wpep-payment-methods .wpep-payment-method-title {
+  color: #333 !important;
+  font-family: "Figtree", sans-serif;
+  font-size: 15px;
+  font-weight: 500;
+  letter-spacing: normal;
+  line-height: 1.2;
+  margin: 0 0 10px;
+  padding: 0;
+  text-transform: none;
+}
+
+.singlepage .wpep-payment-methods .wpep-payment-method-title::before {
+  display: none !important;
+}
+
+.singlepage .wpep-payment-methods .wpep-payment-method-title .fieldReq {
+  margin-left: 2px;
+}
+
+.singlepage .wpep-payment-methods .wpep_tabs {
+  background: transparent;
+  border: 0;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+  list-style: none;
+  margin: 0 0 16px;
+  padding: 0;
+  width: 100%;
+}
+
+.singlepage .wpep-payment-methods .wpep_tabs li {
+  align-items: center;
+  background: #fff;
+  border: 1px solid var(--wpep-form-border);
+  border-radius: 10px;
+  color: #374151;
+  cursor: pointer;
+  display: inline-flex;
+  flex: 1 1 120px;
+  flex-direction: row;
+  gap: 6px;
+  justify-content: flex-start;
+  margin: 0;
+  max-width: 32%;
+  min-height: 60px;
+  min-width: 32%;
+  padding: 12px 10px;
+  position: relative;
+  text-align: center;
+  vertical-align: top;
+}
+
+.singlepage .wpep-payment-methods .wpep_tabs li::before {
+  display: none;
+}
+
+.singlepage .wpep-payment-methods .wpep_tabs li img {
+  display: block;
+  filter: none;
+  height: auto;
+  margin: 0;
+  opacity: 1;
+  width: 28px;
+  margin-left: 5px;
+}
+
+.singlepage .wpep-payment-methods .wpep_tabs li.current {
+  background: color-mix(in srgb, var(--wpep-theme-color) 8%, white);
+  border-color: var(--wpep-theme-color);
+  box-shadow: inset 0 0 0 1px var(--wpep-theme-color);
+  color: #111827;
+  pointer-events: none;
+}
+
+.singlepage .wpep-payment-methods .wpep_tabs li.current img {
+  filter: none;
+  opacity: 1;
+}
+
+.singlepage .wpep-payment-tab-title,
+.singlepage .wpep-payment-methods .wpep_tabs li span {
+  color: #374151;
+  display: block;
+  font-size: 12px;
+  font-weight: 500;
+  line-height: 16px;
+  margin: 0;
+  vertical-align: baseline;
+}
+
+.singlepage .wpep-payment-methods .tab-content {
+  background: #fff;
+  border: 1px solid #e3e8f2;
+  border-radius: 10px;
+  display: none;
+  margin-bottom: 16px;
+  padding: 16px;
+}
+
+.singlepage .wpep-payment-methods .tab-content.current {
+  display: block;
+}
+
+.singlepage .wpep-payment-methods .cardsBlock02 {
+  display: flex;
+  flex-wrap: nowrap;
+  gap: 10px;
+  margin-bottom: 16px;
+}
+
+.singlepage .wpep-payment-methods .cardsBlock02 .wizard-form-radio {
+  background: #fff;
+  border: 1px solid var(--wpep-form-border);
+  border-radius: 8px;
+  margin: 0;
+  padding: 10px 14px;
+}
+
+.singlepage .wpep-payment-methods .cardsBlock02 .wizard-form-radio input[type="radio"]:checked + label,
+.singlepage .wpep-payment-methods .cardsBlock02 .wizard-form-radio:has(input[type="radio"]:checked) {
+  border-color: var(--wpep-theme-color);
+}
+
+.singlepage .wpep-payment-methods .cardsBlock02 .wizard-form-radio:has(input[type="radio"]:checked) {
+  background: color-mix(in srgb, var(--wpep-theme-color) 8%, white);
+  box-shadow: inset 0 0 0 1px var(--wpep-theme-color);
+}
+
+.singlepage .wpep-checkboxWrapper,
+.singlepage .wpep-radioWrapper {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  margin: 0;
+}
+
+.singlepage .wpep-wallet-amount-note p {
+  color: #637087;
+  display: flex;
+  justify-content: center;
+  margin: 10px 0 0;
+}
+
+.singlepage .wpep-coupons .coupon-field {
+  align-items: flex-end;
+  display: flex;
+  flex-direction: row;
+  flex-wrap: wrap;
+  gap: 10px;
+}
+
+.singlepage .wpep-coupons .coupon-field .wizard-form-text-label {
+  flex: 0 0 100%;
+  pointer-events: auto;
+  position: static;
+}
+
+.singlepage .wpep-coupons .coupon-field input.form-control[name="wpep-coupon"] {
+  flex: 1;
+  min-width: 0;
+  width: auto;
+}
+
+.singlepage .wpep-coupons .coupon-field .cp-apply {
+  border-radius: 8px;
+  flex: 0 0 auto;
+  margin-left: 0;
+  min-height: 40px;
+  padding: 10px 18px;
+  white-space: nowrap;
+}
+
+.singlepage .wpep-coupons .cp-apply.wpep-disabled {
+  cursor: pointer !important;
+  opacity: 1 !important;
+  pointer-events: auto !important;
+}
+
+.singlepage .wpep-choice-row .form-group.wpep-m-0 {
+  align-items: center;
+  display: flex;
+  flex-direction: row;
+  gap: 10px;
+  margin: 0;
+  width: 100%;
+}
+
+.singlepage .wpep-product-table {
+  background: #fff;
+  border: 1px solid #d7dfeb;
+  border-radius: 12px;
+  overflow: hidden;
+  padding: 0;
+}
+
+.singlepage .wpep-product-table-head {
+  background: transparent;
+}
+
+.singlepage .wpep-product-row {
+  border-top: 0;
+}
+
+/* Figma-aligned checkbox, radio, and opt-in fields */
+.singlepage .wpep-field-block .wpep-checkboxWrapper,
+.singlepage .wpep-field-block .wpep-radioWrapper {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.singlepage .wpep-choice-row {
+  align-items: flex-start;
+  display: flex;
+  gap: 10px;
+  margin: 0;
+  width: 100%;
+}
+
+.singlepage .wpep-field-block .wizard-form-checkbox,
+.singlepage .wpep-field-block .wizard-form-radio {
+  display: flex;
+  margin: 0;
+  position: static;
+}
+
+.singlepage .termsCondition .wizard-form-checkbox {
+  display: flex;
+  margin: 0;
+  margin-bottom: 12px !important;
+  position: static;
+}
+
+.singlepage .wpep-choice-row input[type="checkbox"],
+.singlepage .wpep-choice-row input[type="radio"],
+.singlepage .termsCondition .wizard-form-checkbox input[type="checkbox"] {
+  -webkit-appearance: none;
+  appearance: none;
+  background: #fff;
+  border: 1.5px solid var(--wpep-form-border);
+  cursor: pointer;
+  flex-shrink: 0;
+  height: 20px;
+  margin: 2px 0 0;
+  position: relative;
+  transition: border-color 0.2s ease, background-color 0.2s ease, box-shadow 0.2s ease;
+  width: 20px;
+}
+
+.singlepage .wpep-choice-row input[type="checkbox"],
+.singlepage .termsCondition .wizard-form-checkbox input[type="checkbox"] {
+  border-radius: 6px;
+}
+
+.singlepage .wpep-choice-row input[type="radio"],
+.singlepage .wpep-choice-row input.wpep-form-radio-btn {
+  border-radius: 50%;
+}
+
+.singlepage .wpep-choice-row input[type="checkbox"]:focus,
+.singlepage .wpep-choice-row input[type="radio"]:focus,
+.singlepage .termsCondition .wizard-form-checkbox input[type="checkbox"]:focus {
+  border-color: var(--wpep-form-border-focus);
+  box-shadow: 0 0 0 3px rgba(93, 151, 255, 0.15);
+  outline: none;
+}
+
+.singlepage .wpep-choice-row input[type="checkbox"]:checked,
+.singlepage .termsCondition .wizard-form-checkbox input[type="checkbox"]:checked {
+  background-color: var(--wpep-theme-color);
+  border-color: var(--wpep-theme-color);
+}
+
+.singlepage .wpep-choice-row input[type="checkbox"]:checked::before,
+.singlepage .termsCondition .wizard-form-checkbox input[type="checkbox"]:checked::before {
+  color: #fff;
+  content: "✓";
+  display: block;
+  font-size: 12px;
+  font-weight: 700;
+  left: 50%;
+  line-height: 20px;
+  opacity: 1;
+  position: absolute;
+  text-align: center;
+  top: 50%;
+  transform: translate(-50%, -50%) scale(1);
+  width: auto;
+  height: auto;
+  background: transparent;
+  border-radius: 0;
+  right: auto;
+  bottom: auto;
+}
+
+.singlepage .wpep-choice-row input[type="radio"]:checked,
+.singlepage .wpep-choice-row input.wpep-form-radio-btn:checked {
+  background-color: #fff;
+  border-color: var(--wpep-theme-color);
+}
+
+.singlepage .wpep-choice-row input[type="radio"]::before,
+.singlepage .wpep-choice-row input.wpep-form-radio-btn::before {
+  background-color: var(--wpep-theme-color);
+  border-radius: 50%;
+  content: "";
+  display: block;
+  height: 10px;
+  left: 50%;
+  opacity: 0;
+  position: absolute;
+  top: 50%;
+  transform: translate(-50%, -50%) scale(0);
+  transition: all 0.2s ease;
+  width: 10px;
+}
+
+.singlepage .wpep-choice-row input[type="radio"]:checked::before,
+.singlepage .wpep-choice-row input.wpep-form-radio-btn:checked::before {
+  opacity: 1;
+  transform: translate(-50%, -50%) scale(1);
+}
+
+.singlepage .wpep-choice-row input[type="checkbox"] ~ label,
+.singlepage .wpep-choice-row input[type="radio"] ~ label,
+.singlepage .termsCondition .wizard-form-checkbox input[type="checkbox"] ~ label {
+  color: #374151;
+  cursor: pointer;
+  display: inline;
+  flex: 1;
+  font-family: "Figtree", sans-serif;
+  font-size: 14px;
+  font-weight: 400;
+  line-height: 20px;
+  margin: 0;
+  padding: 0;
+}
+
+.singlepage .wpep-optin-field {
+  gap: 0;
+}
+
+.singlepage .wpep-optin-field .wpep-optin-wrapper {
+  gap: 0;
+}
+
+.singlepage .termsCondition.wpep-optin-field {
+  display: flex;
+  flex-direction: column;
+  gap: 0;
+  margin: 16px 0 0;
+}
+
+.singlepage .termsCondition .wizard-form-checkbox a {
+  color: var(--wpep-theme-color);
+  font-size: 14px;
+  text-decoration: underline;
+}
+
+
+/* Master-structure bridge: same design without PHP markup changes */
+.singlepage .wpep-checkboxWrapper,
+.singlepage .wpep-radioWrapper {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.singlepage .wizard-form-checkbox .form-group.wpep-m-0,
+.singlepage .wizard-form-radio .form-group.wpep-m-0 {
+  align-items: center;
+  display: flex;
+  flex-direction: row;
+  gap: 10px;
+  margin: 0;
+  /* width: 100%; */
+}
+
+.singlepage .wizard-form-checkbox,
+.singlepage .wizard-form-radio {
+  align-items: flex-start;
+  display: inline-flex;
+  gap: 6px;
+  margin: 0;
+  position: static;
+}
+
+.singlepage .termsCondition .wizard-form-checkbox {
+  align-items: flex-start;
+  display: inline-flex;
+  gap: 6px;
+  margin: 0;
+  margin-bottom: 12px !important;
+  position: static;
+}
+
+.singlepage .wizard-form-checkbox input[type="checkbox"],
+.singlepage .wizard-form-radio input[type="radio"],
+.singlepage .wizard-form-radio input.wpep-form-radio-btn,
+.singlepage .termsCondition .wizard-form-checkbox input[type="checkbox"] {
+  -webkit-appearance: none;
+  appearance: none;
+  background: #fff;
+  border: 1.5px solid var(--wpep-form-border);
+  cursor: pointer;
+  flex-shrink: 0;
+  height: 20px;
+  margin: 2px 0 0;
+  position: relative;
+  transition: border-color 0.2s ease, background-color 0.2s ease, box-shadow 0.2s ease;
+  width: 20px;
+}
+
+.singlepage .wizard-form-checkbox input[type="checkbox"],
+.singlepage .termsCondition .wizard-form-checkbox input[type="checkbox"] {
+  border-radius: 6px;
+}
+
+.singlepage .wizard-form-radio input[type="radio"],
+.singlepage .wizard-form-radio input.wpep-form-radio-btn {
+  border-radius: 50%;
+}
+
+.singlepage .wizard-form-checkbox input[type="checkbox"]:focus,
+.singlepage .wizard-form-radio input[type="radio"]:focus,
+.singlepage .termsCondition .wizard-form-checkbox input[type="checkbox"]:focus {
+  border-color: var(--wpep-form-border-focus);
+  box-shadow: 0 0 0 3px rgba(93, 151, 255, 0.15);
+  outline: none;
+}
+
+.singlepage .wizard-form-checkbox input[type="checkbox"]:checked,
+.singlepage .termsCondition .wizard-form-checkbox input[type="checkbox"]:checked {
+  background-color: var(--wpep-theme-color);
+  border-color: var(--wpep-theme-color);
+}
+
+.singlepage .wizard-form-checkbox input[type="checkbox"]:checked::before,
+.singlepage .termsCondition .wizard-form-checkbox input[type="checkbox"]:checked::before {
+  color: #fff;
+  content: "\2713";
+  display: block;
+  font-size: 12px;
+  font-weight: 700;
+  left: 50%;
+  line-height: 20px;
+  opacity: 1;
+  position: absolute;
+  text-align: center;
+  top: 50%;
+  transform: translate(-50%, -50%) scale(1);
+  width: auto;
+  height: auto;
+  background: transparent;
+  border-radius: 0;
+  right: auto;
+  bottom: auto;
+}
+
+.singlepage .wizard-form-radio input[type="radio"]:checked,
+.singlepage .wizard-form-radio input.wpep-form-radio-btn:checked {
+  background-color: #fff;
+  border-color: var(--wpep-theme-color);
+}
+
+.singlepage .wizard-form-radio input[type="radio"]::before,
+.singlepage .wizard-form-radio input.wpep-form-radio-btn::before {
+  background-color: var(--wpep-theme-color);
+  border-radius: 50%;
+  content: "";
+  display: block;
+  height: 10px;
+  left: 50%;
+  opacity: 0;
+  position: absolute;
+  top: 50%;
+  transform: translate(-50%, -50%) scale(0);
+  transition: all 0.2s ease;
+  width: 10px;
+}
+
+.singlepage .wizard-form-radio input[type="radio"]:checked::before,
+.singlepage .wizard-form-radio input.wpep-form-radio-btn:checked::before {
+  opacity: 1;
+  transform: translate(-50%, -50%) scale(1);
+}
+
+.singlepage .wizard-form-checkbox input[type="checkbox"] ~ label,
+.singlepage .wizard-form-radio input[type="radio"] ~ label,
+.singlepage .termsCondition .wizard-form-checkbox input[type="checkbox"] ~ label {
+  color: #374151;
+  cursor: pointer;
+  display: inline;
+  flex: 1;
+  font-family: "Figtree", sans-serif;
+  font-size: 14px;
+  font-weight: 400;
+  line-height: 20px;
+  margin: 0;
+  padding: 0;
+}
+
+.singlepage .termsCondition {
+  margin: 16px 0 0;
+}
+
+/* Figma Payment CTA (node 1791:8682) — Pay button + Payment details */
+.singlepage .btnGroup.ifSingle > div {
+  align-items: center;
+  display: flex;
+  gap: 16px;
+  justify-content: flex-end;
+}
+
+.singlepage button.wpep-single-form-submit-btn,
+.singlepage button.wpep-wizard-form-submit-btn {
+  align-items: center;
+  border-radius: 8px;
+  display: inline-flex;
+  font-family: "Figtree", sans-serif;
+  font-size: 15px;
+  font-weight: 600;
+  gap: 6px;
+  justify-content: center;
+  line-height: 20px;
+  min-height: 44px;
+  min-width: 120px;
+  padding: 10px 20px;
+}
+
+.singlepage button.wpep-single-form-submit-btn .display,
+.singlepage button.wpep-wizard-form-submit-btn .display {
+  font-size: 15px;
+  font-weight: 600;
+}
+
+.singlepage div.wpep-payment-details-wrapper {
+  align-items: center;
+  display: flex;
+  margin-right: 0;
+  position: relative;
+}
+
+.singlepage a.wpep-open-details {
+  color: #4b5563;
+  font-family: "Figtree", sans-serif;
+  font-size: 14px;
+  font-weight: 500;
+  line-height: 20px;
+  text-decoration: none;
+  white-space: nowrap;
+}
+
+.singlepage a.wpep-open-details:hover,
+.singlepage a.wpep-open-details:focus {
+  color: var(--wpep-theme-color);
+  text-decoration: none;
+}
+
+.singlepage div.wpep-payment-details {
+  background: #fff;
+  border: 1px solid #e5e7eb;
+  border-radius: 8px;
+  box-shadow: 0 8px 24px rgba(17, 24, 39, 0.12);
+  height: auto;
+  left: -70px;
+  min-height: 0;
+  min-width: 220px;
+  opacity: 0;
+  padding: 14px 16px;
+  position: absolute;
+  right: auto;
+  top: calc(100% + 20px);
+  transition: opacity 0.2s ease, visibility 0.2s ease;
+  visibility: hidden;
+  width: 240px;
+  z-index: 30;
+}
+
+.singlepage div.wpep-payment-details:before,
+.singlepage div.wpep-payment-details:after {
+  display: none;
+}
+
+.singlepage a.wpep-open-details:hover + div.wpep-payment-details,
+.singlepage div.wpep-payment-details:hover {
+  opacity: 1;
+  visibility: visible;
+}
+
+.singlepage div.wpep-payment-details ul {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+
+.singlepage div.wpep-payment-details ul li {
+  align-items: center;
+  display: flex;
+  flex-direction: row;
+  font-family: "Figtree", sans-serif;
+  font-size: 13px;
+  justify-content: space-between;
+  line-height: 18px;
+  padding: 6px 0;
+}
+
+.singlepage div.wpep-payment-details .fee_name {
+  color: #6b7280;
+  font-weight: 400;
+}
+
+.singlepage div.wpep-payment-details .fee_value {
+  color: #111827;
+  font-weight: 600;
+}
+
+.singlepage li.wpep-fee-total {
+  border-top: 1px solid #e5e7eb;
+  margin-top: 4px;
+  padding-top: 10px !important;
+}
+
+.singlepage li.wpep-fee-total .fee_name,
+.singlepage li.wpep-fee-total .fee_value {
+  color: #111827;
+  font-weight: 600;
+}
+
+/* Figma Coupon / Discount Code (node 1750:337) */
+.singlepage .wpep-coupons .s_ft h2,
+.singlepage .wpep-coupons h5.noSingle {
+  color: #19213d;
+  font-family: "Figtree", sans-serif;
+  font-size: 16px;
+  font-weight: 600;
+  line-height: 24px;
+  margin: 0 0 12px;
+}
+
+.singlepage .wpep-coupons .coupon-field {
+  align-items: flex-end;
+  display: flex;
+  flex-direction: row;
+  flex-wrap: wrap;
+  gap: 0px 10px;
+  margin: 0;
+}
+
+.singlepage .wpep-coupons .coupon-field .wizard-form-text-label {
+  color: #19213d;
+  flex: 0 0 100%;
+  font-family: "Figtree", sans-serif;
+  font-size: 14px;
+  font-weight: 500;
+  line-height: 20px;
+  margin: 0 0 8px;
+  pointer-events: auto;
+  position: static;
+}
+
+.singlepage .wpep-coupons .coupon-field input.form-control[name="wpep-coupon"] {
+  background: #fff;
+  border: 1px solid #d7dfeb;
+  border-radius: 8px;
+  box-shadow: none;
+  color: #111827;
+  flex: 1;
+  font-family: "Figtree", sans-serif;
+  font-size: 14px;
+  line-height: 20px;
+  min-height: 40px;
+  min-width: 0;
+  padding: 9px 12px;
+  width: auto;
+}
+
+.singlepage .wpep-coupons .coupon-field input.form-control[name="wpep-coupon"]::placeholder {
+  color: #8d98aa;
+}
+
+.singlepage .wpep-coupons .coupon-field input.form-control[name="wpep-coupon"]:focus {
+  border-color: #7eb0ff;
+  box-shadow: 0 0 0 3px rgba(93, 151, 255, 0.15);
+  outline: none;
+}
+
+.singlepage .wpep-coupons .coupon-field.form-group > input.form-control[name="wpep-coupon"].wpep-coupon-input-error,
+.singlepage .wpep-coupons .coupon-field.form-group > input.form-control[name="wpep-coupon"].wpep-coupon-input-error:focus {
+  background: #fff !important;
+  border: 1px solid #8e0b21 !important;
+  box-shadow: none !important;
+  color: #111827 !important;
+}
+
+.singlepage .wpep-coupons .coupon-field.form-group > input.form-control[name="wpep-coupon"].wpep-coupon-input-invalid,
+.singlepage .wpep-coupons .coupon-field.form-group > input.form-control[name="wpep-coupon"].wpep-coupon-input-invalid:focus {
+  background: #8e0b212e !important;
+  border: 1px solid #8e0b21 !important;
+  box-shadow: none !important;
+  color: #000000b3 !important;
+}
+
+.singlepage .wpep-coupons .coupon-field.form-group > input.form-control[name="wpep-coupon"].wpep-coupon-input-success,
+.singlepage .wpep-coupons .coupon-field.form-group > input.form-control[name="wpep-coupon"].wpep-coupon-input-success:focus {
+  background: #34a8533d !important;
+  border: 1px solid #34a853 !important;
+  box-shadow: none !important;
+  color: #000000db !important;
+}
+
+.singlepage .wpep-coupons .coupon-field .cp-apply {
+  background-color: var(--wpep-theme-color);
+  border: 1px solid var(--wpep-theme-color);
+  border-radius: 8px;
+  color: #fff;
+  flex: 0 0 auto;
+  font-family: "Figtree", sans-serif;
+  font-size: 14px;
+  font-weight: 600;
+  height: auto;
+  margin-left: 0;
+  min-height: 40px;
+  padding: 10px 18px;
+  white-space: nowrap;
+}
+
+.singlepage .wpep-coupons .cp-apply.wpep-disabled {
+  cursor: pointer !important;
+  opacity: 1 !important;
+  pointer-events: auto !important;
+}
+
+.singlepage .wpep-coupon-inline-error,
+.singlepage .wpep-coupons .wpep-coupon-feedback {
+  align-items: center;
+  background: transparent;
+  border: 0;
+  box-shadow: none;
+  color: #d92d20;
+  display: flex;
+  font-family: "Figtree", sans-serif;
+  font-size: 12px;
+  font-weight: 500;
+  gap: 6px;
+  line-height: 16px;
+  margin: 8px 0 0;
+  padding: 0;
+  position: relative;
+}
+
+.singlepage .wpep-coupons .wpep-coupon-feedback.wpep-alert-success {
+  color: #16a34a;
+}
+
+.singlepage .wpep-coupon-msg-icon,
+.singlepage .wpep-coupon-applied-icon {
+  display: block;
+  flex-shrink: 0;
+  height: 16px;
+  object-fit: contain;
+  width: 16px;
+}
+
+.singlepage .wpep-coupon-msg-text {
+  flex: 1;
+}
+
+.singlepage .wpep-coupons .wpep-coupon-feedback .wpep-alert-close {
+  color: inherit;
+  font-size: 14px;
+  height: auto;
+  line-height: 1;
+  margin: 0;
+  opacity: 0.7;
+  padding: 0;
+  position: static;
+  right: auto;
+  top: auto;
+}
+
+.singlepage .wpep_coupon_applied {
+  align-items: center;
+  background: #f0fdf4;
+  border: 1px solid #bbf7d0;
+  border-radius: 8px;
+  color: #166534;
+  display: flex;
+  font-family: "Figtree", sans-serif;
+  font-size: 14px;
+  font-weight: 500;
+  height: auto;
+  justify-content: space-between;
+  margin-top: 8px;
+  min-height: 44px;
+  overflow: hidden;
+  padding: 0 0 0 14px;
+}
+
+.singlepage span.wpep_coupon_applied_text {
+  align-items: center;
+  color: #166534;
+  display: flex;
+  flex: 1;
+  font-size: 14px;
+  gap: 8px;
+  padding-left: 0;
+}
+
+.singlepage .wpep_coupon_applied_text i {
+  display: none;
+}
+
+.singlepage button.wpep_coupon_remove_btn {
+  background-color: var(--wpep-theme-color);
+  border: 0;
+  border-left: 0;
+  border-radius: 0;
+  color: #fff;
+  cursor: pointer;
+  display: flex;
+  font-size: 13px;
+  font-weight: 600;
+  height: 100%;
+  justify-content: center;
+  align-items: center;
+  min-height: 44px;
+  text-transform: none;
+  width: auto;
+  padding: 0 18px;
+}
+
+.singlepage .wpep_coupon_remove_btn:hover {
+  background-color: var(--wpep-theme-color);
+  opacity: 0.9;
+}
+
+/* Figma Amount Field / Payment custom layout (node 1696:6222) */
+.singlepage .form-group.cusPaymentSec {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  margin: 0 0 24px;
+}
+
+.singlepage .cusPaymentSec .selectAmount {
+  color: #19213d;
+  display: block;
+  font-family: "Figtree", sans-serif;
+  font-size: 15px;
+  font-weight: 500;
+  line-height: 20px;
+  margin: 15px 0 0;
+  padding: 0;
+}
+
+.singlepage .cusPaymentSec .selectAmount .fieldReq {
+  color: #8e0b21;
+  font-weight: 600;
+  margin-left: 2px;
+}
+
+.singlepage .cusPaymentSec .paymentSelect {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+  justify-content: flex-start;
+  overflow: visible;
+  width: 100%;
+}
+
+.singlepage .cusPaymentSec .paymentSelect .selection {
+  display: block;
+  flex: 1 1 0;
+  margin: 0;
+  min-width: 100px;
+  overflow: visible;
+  padding: 0;
+  position: relative;
+  vertical-align: top;
+  width: auto;
+}
+
+.singlepage .cusPaymentSec .paymentSelect .selection:last-child {
+  margin: 0;
+  padding: 0;
+}
+
+.singlepage .cusPaymentSec .paymentSelect .selection input[type="radio"] {
+  height: 0;
+  opacity: 0;
+  pointer-events: none;
+  position: absolute;
+  width: 0;
+}
+
+.singlepage .cusPaymentSec .paymentSelect .selection label {
+  align-items: center;
+  background: #fff !important;
+  border: 1px solid #d7dfeb !important;
+  border-radius: 10px !important;
+  box-shadow: none !important;
+  color: #8d98aa !important;
+  cursor: pointer;
+  display: flex !important;
+  font-family: "Figtree", sans-serif;
+  font-size: 14px;
+  font-weight: 500;
+  gap: 8px;
+  height: auto !important;
+  isolation: isolate;
+  justify-content: space-between;
+  line-height: 20px !important;
+  margin: 0;
+  min-height: 44px;
+  overflow: visible;
+  padding: 10px 12px !important;
+  position: relative;
+  text-align: left;
+  text-overflow: ellipsis;
+  transition: border-color 0.2s ease, color 0.2s ease;
+  white-space: nowrap;
+  width: 100%;
+  z-index: 1;
+}
+
+.singlepage .cusPaymentSec .paymentSelect .selection label::before {
+  content: none;
+}
+
+.singlepage .cusPaymentSec .paymentSelect .selection label::after {
+  background: #fff;
+  border: 1.5px solid #c5cedb;
+  border-radius: 50%;
+  box-sizing: border-box;
+  content: "";
+  flex: 0 0 16px;
+  height: 16px;
+  position: relative;
+  width: 16px;
+  z-index: 1;
+}
+
+.singlepage .cusPaymentSec .paymentSelect .selection label:hover {
+  background: #fff !important;
+  border-color: color-mix(in srgb, var(--wpep-theme-color) 55%, white) !important;
+  color: var(--wpep-theme-color) !important;
+}
+
+.singlepage .cusPaymentSec .paymentSelect .selection input[type="radio"]:checked ~ label {
+  background: color-mix(in srgb, var(--wpep-theme-color) 8%, white) !important;
+  border-color: var(--wpep-theme-color) !important;
+  border-radius: 10px !important;
+  box-shadow: none !important;
+  color: var(--wpep-theme-color) !important;
+  filter: none;
+}
+
+.singlepage .cusPaymentSec .paymentSelect .selection input[type="radio"]:checked ~ label::before {
+  border-radius: 10px;
+  bottom: 0;
+  box-shadow: 0 0 10px 0 rgba(0, 0, 0, 0.15);
+  content: "";
+  left: 0;
+  pointer-events: none;
+  position: absolute;
+  right: 0;
+  top: 0;
+  z-index: 0;
+  pointer-events: none;
+}
+
+.singlepage .cusPaymentSec .paymentSelect .selection input[type="radio"]:checked ~ label::after {
+  background: radial-gradient(circle, var(--wpep-theme-color) 0 45%, #fff 48% 100%);
+  border-color: var(--wpep-theme-color);
+}
+
+.singlepage .cusPaymentSec > .selection.showPayment {
+  display: none !important;
+  margin: 0;
+  padding: 0;
+  width: 100%;
+}
+
+.singlepage .cusPaymentSec > .selection.showPayment.shcusIn {
+  display: block !important;
+}
+
+.singlepage .cusPaymentSec .otherpInput {
+  position: relative;
+  width: 100%;
+}
+
+.singlepage .cusPaymentSec .otherpInput::before {
+  background: transparent !important;
+  border-radius: 0 !important;
+  bottom: auto !important;
+  color: #9ca3af !important;
+  content: var(--wpep-currency);
+  font-family: "Figtree", sans-serif;
+  font-size: 14px !important;
+  font-weight: 500;
+  height: auto !important;
+  left: 12px !important;
+  line-height: 1 !important;
+  position: absolute;
+  top: 22px !important;
+  transform: translateY(-50%);
+  width: auto !important;
+  z-index: 2;
+}
+
+.singlepage .cusPaymentSec .otherpInput .customPayment.otherPayment {
+  background: #f3f4f6 !important;
+  border: 1px solid #d7dfeb !important;
+  border-radius: 8px !important;
+  box-shadow: none !important;
+  color: #9ca3af !important;
+  font-family: "Figtree", sans-serif;
+  font-size: 14px;
+  height: auto !important;
+  line-height: 20px !important;
+  min-height: 44px;
+  padding: 10px 12px 10px 48px !important;
+  pointer-events: none;
+  text-align: left !important;
+  width: 100% !important;
+}
+
+.singlepage .cusPaymentSec .showPayment.shcusIn .otherpInput::before {
+  color: #111827 !important;
+}
+
+.singlepage .cusPaymentSec .showPayment.shcusIn .otherpInput .customPayment.otherPayment {
+  background: #fff !important;
+  border-color: #d7dfeb !important;
+  color: #111827 !important;
+  pointer-events: auto;
+}
+
+.singlepage .cusPaymentSec .showPayment.shcusIn .otherpInput .customPayment.otherPayment:focus {
+  background: #eff6ff !important;
+  border-color: #3b82f6 !important;
+  box-shadow: 0 0 0 3px rgba(59, 130, 246, 0.15) !important;
+  color: #111827 !important;
+  outline: none;
+}
+
+.singlepage .cusPaymentSec .showPayment.shcusIn .otherpInput .customPayment.otherPayment.wpep-amount-input-error,
+.singlepage .cusPaymentSec .showPayment.shcusIn .otherpInput .customPayment.otherPayment.wpep-amount-input-error:focus {
+  background: #fff !important;
+  border-color: #8e0b21 !important;
+  box-shadow: none !important;
+}
+
+.singlepage .cusPaymentSec .valueCheckWpep {
+  color: #8e0b21;
+  display: block;
+  font-family: "Figtree", sans-serif;
+  font-size: 12px;
+  line-height: 16px;
+  margin-top: 6px;
+}
+
+@media screen and (max-width: 574px) {
+  .singlepage .cusPaymentSec .paymentSelect .selection {
+    flex: 1 1 calc(50% - 10px);
+    min-width: 0;
+  }
+}
+
+/* Quantity stepper — same look as tabular qty */
+.singlepage .qtyWrapper {
+  margin: 0 0 24px;
+}
+
+.singlepage .qtyWrapper .qtylabel {
+  color: #19213d;
+  display: block;
+  font-family: "Figtree", sans-serif;
+  font-size: 14px;
+  font-weight: 500;
+  margin: 0 0 8px;
+}
+
+.singlepage .form-wizard .qtyWrapper .inpuQty.form-group,
+.singlepage .qtyWrapper .inpuQty.form-group,
+.singlepage .qtyWrapper .inpuQty {
+  align-items: center !important;
+  background: transparent !important;
+  display: flex !important;
+  flex-direction: row !important;
+  flex-wrap: nowrap !important;
+  gap: 0 !important;
+  margin: 0 !important;
+  max-width: 124px !important;
+  padding: 0 !important;
+  position: relative !important;
+  width: 124px !important;
+}
+
+.singlepage .qtyWrapper .inpuQty .value-button {
+  align-items: center !important;
+  background: #cfe3ff !important;
+  color: #2f6fed !important;
+  display: flex !important;
+  flex: 0 0 40px !important;
+  font-family: "Figtree", sans-serif !important;
+  font-size: 20px !important;
+  font-weight: 600 !important;
+  height: 30px !important;
+  justify-content: center !important;
+  left: auto !important;
+  line-height: 1 !important;
+  margin: 0 !important;
+  min-width: 40px !important;
+  padding: 0 !important;
+  position: static !important;
+  right: auto !important;
+  top: auto !important;
+  width: 40px !important;
+}
+
+.singlepage .qtyWrapper .inpuQty #decrease,
+.singlepage .qtyWrapper .inpuQty .wpep_decreaseValue {
+  border-radius: 8px 0 0 8px !important;
+  margin-right: -1px !important;
+  order: 1 !important;
+}
+
+.singlepage .qtyWrapper .inpuQty #increase,
+.singlepage .qtyWrapper .inpuQty .wpep_increaseValue {
+  border-radius: 0 8px 8px 0 !important;
+  margin-left: -1px !important;
+  order: 3 !important;
+}
+
+.singlepage .form-wizard .qtyWrapper .inpuQty .form-control,
+.singlepage .qtyWrapper .inpuQty > input.form-control,
+.singlepage .qtyWrapper .inpuQty .form-control {
+  background: #fff !important;
+  border: 1px solid #b7d4ff !important;
+  border-radius: 6px !important;
+  box-shadow: none !important;
+  color: #19213d !important;
+  display: block !important;
+  flex: 0 0 44px !important;
+  font-family: "Figtree", sans-serif !important;
+  font-size: 15px !important;
+  font-weight: 600 !important;
+  height: 40px !important;
+  line-height: 40px !important;
+  margin: 0 !important;
+  max-width: 44px !important;
+  min-height: 40px !important;
+  min-width: 44px !important;
+  order: 2 !important;
+  padding: 0 !important;
+  text-align: center !important;
+  width: 44px !important;
+  z-index: 1;
+}
+
+.singlepage .qtyWrapper .inpuQty .form-control:focus {
+  box-shadow: none !important;
+  outline: none !important;
+}
+
+/* Figma Dropdown Field / Payment layout in dropdown (node 1721:11629) */
+.singlepage .cusPaymentSec.paydlayout.wpep-dropdown-listing {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  margin: 0 0 24px;
+}
+
+.singlepage .wpep-dropdown-listing .selectAmount {
+  color: #19213d;
+  font-family: "Figtree", sans-serif;
+  font-size: 14px;
+  font-weight: 500;
+  margin: 10px 0 0 !important;
+  padding: 0;
+}
+
+.singlepage .wpep-dropdown-listing .selectAmount .fieldReq {
+  color: #8e0b21;
+  margin-left: 2px;
+}
+
+.singlepage .wpep-dropdown-listing .custom-select-wrapper select {
+  display: none !important;
+}
+
+.singlepage .wpep-dropdown-listing .custom-select-wrapper > div.custom-select.paynowDrop {
+  background: #fff;
+  border: 1px solid #d7dfeb;
+  border-radius: 8px;
+  display: block;
+  min-height: 44px;
+  padding: 0;
+  width: 100%;
+}
+
+.singlepage .wpep-dropdown-listing .custom-select-trigger {
+  color: #9ca3af;
+  font-family: "Figtree", sans-serif;
+  font-size: 14px;
+  height: 44px;
+  line-height: 44px;
+  padding: 0 40px 0 14px;
+}
+
+.singlepage .wpep-dropdown-listing .custom-select-trigger:after {
+  border-bottom: 2.5px solid #6b7280;
+  border-right: 2.5px solid #6b7280;
+  height: 6px;
+  right: 16px;
+  width: 6px;
+}
+
+.singlepage .wpep-dropdown-listing .custom-select-wrapper > div.custom-select.opened {
+  border-color: var(--wpep-theme-color);
+}
+
+.singlepage .wpep-dropdown-listing .custom-select-wrapper > div.custom-select.opened .custom-select-trigger,
+.singlepage .wpep-dropdown-listing .custom-select-wrapper > div.custom-select.has-selection .custom-select-trigger {
+  color: #19213d;
+}
+
+.singlepage .wpep-dropdown-listing .custom-select-wrapper > div.custom-select.has-selection:not(.opened) {
+  background: color-mix(in srgb, var(--wpep-theme-color) 8%, white);
+  border-color: var(--wpep-theme-color);
+}
+
+.singlepage .wpep-dropdown-listing .custom-options {
+  background: #fff;
+  border: 1px solid #e5eaf1;
+  border-radius: 12px;
+  box-shadow: 0 8px 20px rgba(0, 0, 0, 0.12), 0 4px 8px rgba(0, 0, 0, 0.08);
+  margin: 6px 0 0;
+  max-height: 132px;
+  overflow-y: auto;
+  padding: 6px;
+  scrollbar-color: #6b7280 transparent;
+  scrollbar-width: thin;
+  transform: none;
+}
+
+.singlepage .wpep-dropdown-listing .custom-options::-webkit-scrollbar {
+  width: 6px;
+}
+
+.singlepage .wpep-dropdown-listing .custom-options::-webkit-scrollbar-track {
+  background: transparent;
+  margin: 8px 0;
+}
+
+.singlepage .wpep-dropdown-listing .custom-options::-webkit-scrollbar-thumb {
+  background: #6b7280;
+  border-radius: 999px;
+}
+
+.singlepage .wpep-dropdown-listing .custom-select.opened .custom-options {
+  transform: none;
+}
+
+.singlepage .wpep-dropdown-listing .custom-option {
+  border-radius: 6px;
+  color: #19213d;
+  font-family: "Figtree", sans-serif;
+  font-size: 14px;
+  line-height: 36px;
+  padding: 0 12px;
+}
+
+.singlepage .wpep-dropdown-listing .custom-option[data-value=""] {
+  display: none;
+}
+
+.singlepage .wpep-dropdown-listing .custom-option:hover,
+.singlepage .wpep-dropdown-listing .custom-option.selection {
+  background: rgba(234, 242, 255, 1);
+  color: #19213d;
+}
+
+/* Figma Radio Listing / Payment layout in radio listing (node 1724:12379) */
+.singlepage .subscriptionPlan.wpep-radio-listing {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  margin: 0 0 24px;
+}
+
+.singlepage .wpep-radio-listing .selectAmount {
+  color: #19213d;
+  display: block;
+  font-family: "Figtree", sans-serif;
+  font-size: 14px;
+  font-weight: 500;
+  line-height: 20px;
+  margin: 0;
+  padding: 0;
+}
+
+.singlepage .wpep-radio-listing .selectAmount .fieldReq {
+  color: #8e0b21;
+  font-weight: 600;
+  margin-left: 2px;
+}
+
+.singlepage .wpep-radio-listing .paymentSelect.wpep-radio-options {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+  justify-content: flex-start;
+  overflow: visible;
+  width: 100%;
+}
+
+.singlepage .wpep-radio-listing .wizard-form-radio.selection {
+  align-items: stretch !important;
+  background: transparent !important;
+  border: 0 !important;
+  border-radius: 0 !important;
+  box-shadow: none !important;
+  display: block !important;
+  flex: 1 1 0;
+  float: none !important;
+  margin: 0 !important;
+  min-width: 100px;
+  overflow: visible;
+  padding: 0 !important;
+  position: relative;
+  width: auto !important;
+}
+
+.singlepage .wpep-radio-listing .wizard-form-radio.selection input[type="radio"],
+.singlepage .wpep-radio-listing .wizard-form-radio.selection input.radio_amount {
+  height: 0 !important;
+  margin: 0 !important;
+  opacity: 0 !important;
+  pointer-events: none !important;
+  position: absolute !important;
+  width: 0 !important;
+}
+
+.singlepage .wpep-radio-listing .wizard-form-radio.selection input[type="radio"]::before,
+.singlepage .wpep-radio-listing .wizard-form-radio.selection input.radio_amount::before {
+  content: none !important;
+  display: none !important;
+}
+
+.singlepage .wpep-radio-listing .wizard-form-radio.selection label {
+  align-items: center !important;
+  background: #fff !important;
+  border: 1px solid #d7dfeb !important;
+  border-radius: 10px !important;
+  box-shadow: none !important;
+  color: #19213d !important;
+  cursor: pointer;
+  display: flex !important;
+  float: none !important;
+  font-family: "Figtree", sans-serif;
+  font-size: 14px !important;
+  font-weight: 500 !important;
+  gap: 8px;
+  height: auto !important;
+  isolation: isolate;
+  justify-content: space-between !important;
+  line-height: 20px !important;
+  margin: 0 !important;
+  min-height: 44px;
+  overflow: visible;
+  padding: 10px 12px !important;
+  position: relative;
+  text-align: left !important;
+  text-overflow: ellipsis;
+  transition: border-color 0.2s ease, color 0.2s ease;
+  white-space: nowrap;
+  width: 100% !important;
+  z-index: 1;
+}
+
+.singlepage .wpep-radio-listing .wizard-form-radio.selection label::before {
+  content: none !important;
+  display: none !important;
+}
+
+.singlepage .wpep-radio-listing .wizard-form-radio.selection label::after {
+  background: #fff !important;
+  border: 1.5px solid #c5cedb !important;
+  border-radius: 50% !important;
+  box-sizing: border-box;
+  content: "" !important;
+  display: block !important;
+  flex: 0 0 16px;
+  height: 16px !important;
+  left: auto !important;
+  margin: 0 !important;
+  position: relative !important;
+  right: auto !important;
+  top: auto !important;
+  transform: none !important;
+  width: 16px !important;
+  z-index: 1;
+}
+
+.singlepage .wpep-radio-listing .wizard-form-radio.selection label:hover {
+  background: #fff !important;
+  border-color: color-mix(in srgb, var(--wpep-theme-color) 55%, white) !important;
+  color: var(--wpep-theme-color) !important;
+}
+
+.singlepage .wpep-radio-listing .wizard-form-radio.selection input[type="radio"]:checked ~ label,
+.singlepage .wpep-radio-listing .wizard-form-radio.selection input.radio_amount:checked ~ label {
+  background: color-mix(in srgb, var(--wpep-theme-color) 8%, white) !important;
+  border-color: var(--wpep-theme-color) !important;
+  border-radius: 10px !important;
+  box-shadow: none !important;
+  color: var(--wpep-theme-color) !important;
+  filter: none;
+}
+
+.singlepage .wpep-radio-listing .wizard-form-radio.selection input[type="radio"]:checked ~ label::before,
+.singlepage .wpep-radio-listing .wizard-form-radio.selection input.radio_amount:checked ~ label::before {
+  border-radius: 10px;
+  bottom: 0;
+  box-shadow: 0 0 10px 0 rgba(0, 0, 0, 0.15);
+  content: "" !important;
+  display: block !important;
+  left: 0;
+  pointer-events: none;
+  position: absolute !important;
+  right: 0;
+  top: 0;
+  z-index: -1;
+}
+
+.singlepage .wpep-radio-listing .wizard-form-radio.selection input[type="radio"]:checked ~ label::after,
+.singlepage .wpep-radio-listing .wizard-form-radio.selection input.radio_amount:checked ~ label::after {
+  background: radial-gradient(circle, var(--wpep-theme-color) 0 45%, #fff 48% 100%) !important;
+  border-color: var(--wpep-theme-color) !important;
+}
+
+.singlepage .wpep-radio-listing.wpep-radio-listing--error .wizard-form-radio.selection label {
+  border-color: #8e0b21 !important;
+  color: #19213d !important;
+}
+
+.singlepage .wpep-radio-listing.wpep-radio-listing--error .wizard-form-radio.selection label::after {
+  border-color: #8e0b21 !important;
+}
+
+.singlepage .wpep-radio-listing .wpep-radio-error-msg {
+  align-items: center;
+  color: #8e0b21;
+  display: none;
+  font-family: "Figtree", sans-serif;
+  font-size: 12px;
+  gap: 6px;
+  line-height: 16px;
+  margin: 0;
+}
+
+.singlepage .wpep-radio-listing.wpep-radio-listing--error .wpep-radio-error-msg {
+  display: flex;
+}
+
+@media screen and (max-width: 574px) {
+  .singlepage .wpep-radio-listing .wizard-form-radio.selection {
+    flex: 1 1 calc(50% - 10px);
+    min-width: 0;
+  }
+}
+
+/* Figma Product Table / Payment tabular layout (nodes 1741:138, 1750:178) */
+.singlepage .wpep-product-table {
+  background: #fff !important;
+  border: 1px solid #d7dfeb !important;
+  border-radius: 12px !important;
+  overflow: hidden;
+  padding: 0 !important;
+  margin: 20px 0;
+}
+
+.singlepage .wpep-product-table .listingHeadWrap {
+  background: transparent !important;
+  display: block !important;
+  padding: 16px 20px 0 !important;
+}
+
+.singlepage .wpep-product-table .listingHead,
+.singlepage .wpep-product-table .wpep-product-table-head {
+  align-items: center !important;
+  background: transparent !important;
+  border-bottom: 1px solid #e8eef5 !important;
+  display: flex !important;
+  font-family: "Figtree", sans-serif;
+  gap: 12px;
+  padding: 0 0 12px !important;
+  width: 100% !important;
+}
+
+.singlepage .wpep-product-table .listingHead .headCol {
+  color: #637087 !important;
+  float: none !important;
+  font-size: 12px !important;
+  font-weight: 600 !important;
+  letter-spacing: 0.04em;
+  line-height: 16px;
+  margin: 0 !important;
+  padding: 0 !important;
+  text-align: left !important;
+  text-transform: uppercase;
+}
+
+.singlepage .wpep-product-table .listingHead .headCol.pImage {
+  flex: 0 0 64px;
+  width: 64px !important;
+}
+
+.singlepage .wpep-product-table .listingHead .headCol.pDetails {
+  flex: 1 1 auto;
+  min-width: 0;
+  width: auto !important;
+}
+
+.singlepage .wpep-product-table .listingHead .headCol.pPrice,
+.singlepage .wpep-product-table .listingHead .headCol.pCost {
+  flex: 0 0 90px;
+  width: 90px !important;
+}
+
+.singlepage .wpep-product-table .listingHead .headCol.pQty {
+  flex: 0 0 120px;
+  margin-right: 0 !important;
+  text-align: center !important;
+  width: 120px !important;
+}
+
+.singlepage .wpep-product-table .listingHead .headCol.pReset {
+  flex: 0 0 28px;
+  width: 28px !important;
+}
+
+.singlepage .wpep-product-table .basket-tbl {
+  padding: 0 20px 8px !important;
+}
+
+.singlepage .wpep-product-table .wpItem,
+.singlepage .wpep-product-table .wpep-product-row {
+  align-items: center !important;
+  background: transparent !important;
+  border: 0 !important;
+  border-bottom: 0 !important;
+  display: flex !important;
+  gap: 12px;
+  padding: 16px 0 !important;
+  text-align: left !important;
+}
+
+.singlepage .wpep-product-table .wpItem .headCol {
+  float: none !important;
+  margin: 0 !important;
+  padding: 0 !important;
+}
+
+.singlepage .wpep-product-table .headCol.pImage {
+  clear: none !important;
+  flex: 0 0 64px;
+  max-width: 64px;
+  text-align: left !important;
+  width: 64px !important;
+}
+
+.singlepage .wpep-product-table .wpep-product-thumb {
+  align-items: center;
+  background: #e8f1ff;
+  border-radius: 10px;
+  display: inline-flex;
+  height: 64px;
+  justify-content: center;
+  overflow: hidden;
+  width: 64px;
+}
+
+.singlepage .wpep-product-table .wpep-product-thumb img,
+.singlepage .wpep-product-table .headCol.pImage img {
+  display: block;
+  height: 100%;
+  margin: 0 !important;
+  max-width: 100%;
+  object-fit: cover;
+  width: 100%;
+}
+
+.singlepage .wpep-product-table .headCol.pDetails {
+  clear: none !important;
+  flex: 1 1 auto;
+  min-width: 0;
+  width: auto !important;
+}
+
+.singlepage .wpep-product-table .pDetails .product_label,
+.singlepage .wpep-product-table .pDetails span.product_label {
+  color: #19213d !important;
+  display: block;
+  font-family: "Figtree", sans-serif;
+  font-size: 14px !important;
+  font-weight: 600 !important;
+  line-height: 20px;
+  margin: 0 !important;
+}
+
+.singlepage .wpep-product-table .headCol.pPrice,
+.singlepage .wpep-product-table .headCol.pCost {
+  clear: none !important;
+  flex: 0 0 90px;
+  max-width: 90px;
+  padding-top: 0 !important;
+  text-align: left !important;
+  width: 90px !important;
+}
+
+.singlepage .wpep-product-table .headCol.pPrice .form-control-em,
+.singlepage .wpep-product-table .headCol.pCost .form-control-em {
+  color: #19213d !important;
+  font-family: "Figtree", sans-serif;
+  font-size: 14px !important;
+  font-weight: 600 !important;
+  margin: 0 !important;
+  padding: 0 !important;
+  text-align: left !important;
+  width: 100% !important;
+}
+
+.singlepage .wpep-product-table .headCol.qty.pQty {
+  align-items: center;
+  background: #d6e8ff !important;
+  border-radius: 8px;
+  clear: none !important;
+  display: flex !important;
+  flex: 0 0 120px;
+  float: none !important;
+  gap: 0;
+  justify-content: space-between;
+  max-width: 120px;
+  min-height: 36px;
+  padding: 4px !important;
+  position: relative !important;
+  width: 120px !important;
+}
+
+.singlepage .wpep-product-table .pQty > input.form-control-em {
+  background: #fff !important;
+  border: 1px solid #b7d4ff !important;
+  border-radius: 6px !important;
+  box-shadow: none !important;
+  color: #19213d !important;
+  flex: 1 1 auto;
+  font-family: "Figtree", sans-serif;
+  font-size: 14px !important;
+  font-weight: 600 !important;
+  height: 28px !important;
+  left: auto !important;
+  line-height: 28px !important;
+  margin: 0 4px !important;
+  max-width: none !important;
+  min-width: 0;
+  order: 2;
+  padding: 0 4px !important;
+  position: static !important;
+  right: auto !important;
+  text-align: center !important;
+  width: auto !important;
+}
+
+.singlepage .wpep-product-table .pQty .outer-button {
+  display: contents;
+}
+
+.singlepage .wpep-product-table .pQty .btnqty {
+  align-items: center;
+  background: transparent !important;
+  border: 0 !important;
+  border-radius: 6px;
+  color: #2563eb !important;
+  cursor: pointer;
+  display: inline-flex !important;
+  flex: 0 0 28px;
+  float: none !important;
+  font-family: "Figtree", sans-serif;
+  font-size: 18px !important;
+  font-weight: 600;
+  height: 28px !important;
+  justify-content: center;
+  line-height: 1 !important;
+  margin: 0 !important;
+  min-width: 28px;
+  padding: 0 !important;
+  position: static !important;
+  text-align: center;
+  width: 28px !important;
+  z-index: 2;
+}
+
+.singlepage .wpep-product-table .pQty .dec.btnqty {
+  order: 1;
+}
+
+.singlepage .wpep-product-table .pQty .inc.btnqty {
+  order: 3;
+}
+
+.singlepage .wpep-product-table .pQty .btnqty i {
+  color: #2563eb !important;
+  font-size: 12px !important;
+  margin: 0 !important;
+}
+
+.singlepage .wpep-product-table .headCol.pReset {
+  align-items: center;
+  clear: none !important;
+  display: flex !important;
+  flex: 0 0 28px;
+  justify-content: center;
+  position: relative;
+  width: 28px !important;
+  z-index: 2;
+}
+
+.singlepage .wpep-product-table .wpep-tabular-delete-icon,
+.singlepage .wpep-product-table .wpep_delete_tabular_product,
+.singlepage .wpep-product-table .wpep_delete_tabular_square_product {
+  cursor: pointer !important;
+  display: block !important;
+  height: 18px;
+  object-fit: contain;
+  opacity: 0.85;
+  pointer-events: auto !important;
+  position: relative;
+  width: 18px;
+  z-index: 3;
+}
+
+.singlepage .wpep-product-table .wpep-tabular-delete-icon:hover,
+.singlepage .wpep-product-table .wpep_delete_tabular_product:hover,
+.singlepage .wpep-product-table .wpep_delete_tabular_square_product:hover {
+  opacity: 1;
+}
+
+.singlepage .wpep-product-table .wpItem > input[type="hidden"] {
+  display: none !important;
+}
+
+.singlepage .wpep-product-table .pReset i {
+  display: none !important;
+}
+
+.singlepage .wpep-product-table--no-images .listingHead .headCol.pImage,
+.singlepage .wpep-product-table--no-images .wpItem .headCol.pImage {
+  display: none !important;
+}
+
+/* Without-image: exact header/value column alignment (Figma 1750:178) */
+.singlepage .wpep-product-table .wpItem.wpep-product-removed,
+.singlepage .wpep-product-table .wpep-product-row.wpep-product-removed {
+  display: none !important;
+}
+
+/* With-image: exact header/value column alignment (Figma 1741:138) */
+.singlepage .wpep-product-table--with-images .listingHeadWrap {
+  padding: 20px 12px 0 24px !important;
+}
+
+.singlepage .wpep-product-table--with-images .basket-tbl {
+  padding: 0 12px 12px 24px !important;
+}
+
+.singlepage .wpep-product-table--with-images .listingHead,
+.singlepage .wpep-product-table--with-images .wpep-product-table-head,
+.singlepage .wpep-product-table--with-images .wpItem,
+.singlepage .wpep-product-table--with-images .wpep-product-row {
+  align-items: center !important;
+  column-gap: 0 !important;
+  display: grid !important;
+  gap: 0 !important;
+  grid-template-columns: minmax(0, 1fr) 100px 150px 105px 28px !important;
+  padding: 0 0 14px !important;
+  width: 100% !important;
+}
+
+.singlepage .wpep-product-table--with-images .wpItem,
+.singlepage .wpep-product-table--with-images .wpep-product-row {
+  min-height: 88px;
+  padding: 16px 0 !important;
+}
+
+.singlepage .wpep-product-table--with-images .listingHead .headCol,
+.singlepage .wpep-product-table--with-images .wpItem .headCol,
+.singlepage .wpep-product-table--with-images .wpep-product-row .headCol {
+  flex: none !important;
+  margin: 0 !important;
+  max-width: none !important;
+  min-width: 0 !important;
+  padding: 0 !important;
+  width: auto !important;
+}
+
+.singlepage .wpep-product-table--with-images .listingHead .headCol.pDetails.wpep-product-cell,
+.singlepage .wpep-product-table--with-images .headCol.pDetails.wpep-product-cell {
+  justify-self: start !important;
+  text-align: left !important;
+}
+
+.singlepage .wpep-product-table .listingHead .wpep-product-cell--with-image {
+  display: block !important;
+}
+
+.singlepage .wpep-product-table .wpep-product-cell--with-image {
+  align-items: center !important;
+  display: flex !important;
+  flex: 1 1 auto;
+  gap: 16px;
+  justify-self: stretch !important;
+  min-width: 0;
+  width: 100% !important;
+}
+
+.singlepage .wpep-product-table .wpep-product-cell--text-only {
+  display: block !important;
+  justify-self: start !important;
+  min-width: 0;
+  text-align: left !important;
+  width: 100% !important;
+}
+
+.singlepage .wpep-product-table .wpep-product-copy {
+  display: flex;
+  flex: 1 1 auto;
+  flex-direction: column;
+  gap: 4px;
+  justify-content: center;
+  min-width: 0;
+}
+
+.singlepage .wpep-product-table .wpep-product-copy .product_label {
+  color: #111827 !important;
+  font-family: "Figtree", sans-serif;
+  font-size: 15px !important;
+  font-weight: 600 !important;
+  line-height: 22px !important;
+  margin: 0 !important;
+  white-space: normal;
+  word-break: normal;
+}
+
+.singlepage .wpep-product-table .wpep-product-copy .product_desc {
+  color: #637087 !important;
+  display: block;
+  font-family: "Figtree", sans-serif;
+  font-size: 13px !important;
+  font-weight: 400 !important;
+  line-height: 18px !important;
+  margin: 0 !important;
+}
+
+.singlepage .wpep-product-table .wpep-product-cell--with-image .wpep-product-thumb {
+  flex: 0 0 64px;
+  height: 64px;
+  width: 64px;
+}
+
+.singlepage .wpep-product-table--with-images .listingHead .headCol.pPrice,
+.singlepage .wpep-product-table--with-images .listingHead .headCol.pQty,
+.singlepage .wpep-product-table--with-images .listingHead .headCol.pCost {
+  justify-self: stretch !important;
+  text-align: center !important;
+}
+
+.singlepage .wpep-product-table--with-images .listingHead .headCol.pPrice,
+.singlepage .wpep-product-table--with-images .listingHead .headCol.pCost,
+.singlepage .wpep-product-table--with-images .headCol.pPrice,
+.singlepage .wpep-product-table--with-images .headCol.pCost {
+  align-items: center !important;
+  display: flex !important;
+  justify-content: center !important;
+  justify-self: stretch !important;
+  margin: 0 !important;
+  max-width: none !important;
+  text-align: center !important;
+  width: auto !important;
+}
+
+.singlepage .wpep-product-table--with-images .wpItem .headCol.qty.pQty,
+.singlepage .wpep-product-table--with-images .wpep-product-row .headCol.qty.pQty {
+  transform: none;
+}
+
+.singlepage .wpep-product-table--with-images .headCol.pPrice .form-control-em,
+.singlepage .wpep-product-table--with-images .headCol.pCost .form-control-em,
+.singlepage .wpep-product-table--with-images .basket-tbl .headCol.pPrice .form-control-em,
+.singlepage .wpep-product-table--with-images .basket-tbl .headCol.pCost .form-control-em {
+  color: #111827 !important;
+  display: block !important;
+  font-size: 15px !important;
+  font-weight: 500 !important;
+  margin: 0 auto !important;
+  max-width: 100% !important;
+  text-align: center !important;
+  width: 100% !important;
+}
+
+.singlepage .wpep-product-table--with-images .headCol.qty.pQty {
+  align-items: center !important;
+  background: transparent !important;
+  display: flex !important;
+  gap: 0 !important;
+  justify-content: center !important;
+  justify-self: stretch !important;
+  max-width: none !important;
+  min-height: 40px !important;
+  padding: 0 !important;
+  width: auto !important;
+}
+
+.singlepage .wpep-product-table--with-images .pQty > input.form-control-em {
+  background: #fff !important;
+  border: 1px solid #b7d4ff !important;
+  border-radius: 6px !important;
+  flex: 0 0 44px !important;
+  font-size: 15px !important;
+  font-weight: 600 !important;
+  height: 40px !important;
+  line-height: 40px !important;
+  margin: 0 !important;
+  max-width: 44px !important;
+  min-width: 44px !important;
+  order: 2;
+  text-align: center !important;
+  width: 44px !important;
+  z-index: 1;
+}
+
+.singlepage .wpep-product-table--with-images .pQty .btnqty {
+  background: color-mix(in srgb, var(--wpep-theme-color) 18%, white) !important;
+  color: var(--wpep-theme-color) !important;
+  flex: 0 0 40px !important;
+  font-size: 20px !important;
+  height: 30px !important;
+  min-width: 40px !important;
+  width: 40px !important;
+}
+
+.singlepage .wpep-product-table--with-images .pQty .dec.btnqty {
+  border-radius: 8px 0 0 8px !important;
+  margin-right: -1px !important;
+  order: 1;
+}
+
+.singlepage .wpep-product-table--with-images .pQty .inc.btnqty {
+  border-radius: 0 8px 8px 0 !important;
+  margin-left: -1px !important;
+  order: 3;
+}
+
+.singlepage .wpep-product-table--with-images .listingHead .headCol.pReset,
+.singlepage .wpep-product-table--with-images .headCol.pReset {
+  align-items: center !important;
+  display: flex !important;
+  justify-content: flex-end !important;
+  justify-self: end !important;
+  margin: 0 !important;
+  padding: 0 !important;
+}
+
+.singlepage .wpep-product-table--no-images .listingHeadWrap {
+  padding: 20px 12px 0 24px !important;
+}
+
+.singlepage .wpep-product-table--no-images .basket-tbl {
+  padding: 0 12px 12px 24px !important;
+}
+
+.singlepage .wpep-product-table--no-images .listingHead,
+.singlepage .wpep-product-table--no-images .wpep-product-table-head,
+.singlepage .wpep-product-table--no-images .wpItem,
+.singlepage .wpep-product-table--no-images .wpep-product-row {
+  align-items: center !important;
+  column-gap: 0 !important;
+  display: grid !important;
+  gap: 0 !important;
+  grid-template-columns: minmax(0, 1fr) 100px 150px 105px 28px !important;
+  padding: 0 0 14px !important;
+  width: 100% !important;
+}
+
+.singlepage .wpep-product-table--no-images .wpItem,
+.singlepage .wpep-product-table--no-images .wpep-product-row {
+  min-height: 72px;
+  padding: 18px 0 !important;
+}
+
+.singlepage .wpep-product-table--no-images .listingHead .headCol,
+.singlepage .wpep-product-table--no-images .wpItem .headCol,
+.singlepage .wpep-product-table--no-images .wpep-product-row .headCol {
+  flex: none !important;
+  margin: 0 !important;
+  max-width: none !important;
+  min-width: 0 !important;
+  padding: 0 !important;
+  width: auto !important;
+}
+
+.singlepage .wpep-product-table--no-images .listingHead .headCol.pDetails,
+.singlepage .wpep-product-table--no-images .headCol.pDetails {
+  justify-self: start !important;
+  text-align: left !important;
+}
+
+.singlepage .wpep-product-table--no-images .wpep-product-copy .product_label {
+  color: #111827 !important;
+  font-size: 15px !important;
+  font-weight: 600 !important;
+  line-height: 22px !important;
+}
+
+.singlepage .wpep-product-table--no-images .listingHead .headCol.pPrice,
+.singlepage .wpep-product-table--no-images .listingHead .headCol.pQty,
+.singlepage .wpep-product-table--no-images .listingHead .headCol.pCost {
+  justify-self: stretch !important;
+  text-align: center !important;
+}
+
+.singlepage .wpep-product-table--no-images .listingHead .headCol.pPrice,
+.singlepage .wpep-product-table--no-images .listingHead .headCol.pCost,
+.singlepage .wpep-product-table--no-images .headCol.pPrice,
+.singlepage .wpep-product-table--no-images .headCol.pCost {
+  align-items: center !important;
+  display: flex !important;
+  justify-content: center !important;
+  justify-self: stretch !important;
+  margin: 0 20px 0 0 !important;
+  text-align: center !important;
+}
+
+.singlepage .wpep-product-table--no-images .headCol.pPrice .form-control-em,
+.singlepage .wpep-product-table--no-images .headCol.pCost .form-control-em {
+  color: #111827 !important;
+  font-size: 15px !important;
+  font-weight: 500 !important;
+  text-align: center !important;
+  width: 100% !important;
+}
+
+.singlepage .wpep-product-table--no-images .headCol.qty.pQty {
+  align-items: center !important;
+  background: transparent !important;
+  display: flex !important;
+  gap: 0 !important;
+  justify-content: center !important;
+  justify-self: stretch !important;
+  min-height: 40px !important;
+  padding: 0 !important;
+}
+
+.singlepage .wpep-product-table--no-images .pQty > input.form-control-em {
+  background: #fff !important;
+  border: 1px solid #b7d4ff !important;
+  border-radius: 6px !important;
+  flex: 0 0 44px !important;
+  font-size: 15px !important;
+  font-weight: 600 !important;
+  height: 40px !important;
+  line-height: 40px !important;
+  margin: 0 !important;
+  max-width: 44px !important;
+  min-width: 44px !important;
+  order: 2;
+  text-align: center !important;
+  width: 44px !important;
+  z-index: 1;
+}
+
+.singlepage .wpep-product-table--no-images .pQty .btnqty {
+  background: color-mix(in srgb, var(--wpep-theme-color) 18%, white) !important;
+  color: var(--wpep-theme-color) !important;
+  flex: 0 0 40px !important;
+  font-size: 20px !important;
+  height: 30px !important;
+  min-width: 40px !important;
+  width: 40px !important;
+}
+
+.singlepage .wpep-product-table--no-images .pQty .dec.btnqty {
+  border-radius: 8px 0 0 8px !important;
+  margin-right: -1px !important;
+  order: 1;
+}
+
+.singlepage .wpep-product-table--no-images .pQty .inc.btnqty {
+  border-radius: 0 8px 8px 0 !important;
+  margin-left: -1px !important;
+  order: 3;
+}
+
+.singlepage .wpep-product-table--no-images .listingHead .headCol.pReset,
+.singlepage .wpep-product-table--no-images .headCol.pReset {
+  align-items: center !important;
+  display: flex !important;
+  justify-content: flex-end !important;
+  justify-self: end !important;
+  margin: 0 !important;
+  padding: 0 !important;
+}
+
+.singlepage .wpep-product-table--no-images .wpep-tabular-delete-icon {
+  display: block;
+  filter: none;
+  height: 20px;
+  margin: 0 !important;
+  opacity: 1;
+  width: 20px;
+}
+
+@media screen and (max-width: 767px) {
+  .singlepage .wpep-product-table .listingHead {
+    display: none !important;
+  }
+
+  .singlepage .wpep-product-table .wpItem,
+  .singlepage .wpep-product-table .wpep-product-row {
+    flex-wrap: wrap;
+    gap: 10px;
+  }
+
+  .singlepage .wpep-product-table .headCol.pDetails {
+    flex: 1 1 calc(100% - 80px);
+  }
+
+  .singlepage .wpep-product-table .headCol.pPrice,
+  .singlepage .wpep-product-table .headCol.pCost,
+  .singlepage .wpep-product-table .headCol.qty.pQty {
+    flex: 1 1 auto;
+    max-width: none;
+    width: auto !important;
+  }
+}
+
+/* Tabular layout: block legacy basket/listing rules from breaking Figma grid */
+@media screen and (min-width: 767px) {
+  .singlepage .wpep-product-table .headCol {
+    float: none !important;
+  }
+
+  .singlepage .wpep-product-table .listingHead,
+  .singlepage .wpep-product-table .listingHeadWrap {
+    background: transparent !important;
+    display: block !important;
+  }
+
+  .singlepage .wpep-product-table .listingHead.wpep-product-table-head {
+    display: grid !important;
+  }
+
+  .singlepage .wpep-product-table .wpItem,
+  .singlepage .wpep-product-table .wpep-product-row {
+    border: 0 !important;
+    border-bottom: 0 !important;
+    display: grid !important;
+    float: none !important;
+    text-align: left !important;
+  }
+
+  .singlepage .wpep-product-table .basket-tbl .headCol.pImage,
+  .singlepage .wpep-product-table .basket-tbl .headCol.pDetails {
+    margin-right: 0 !important;
+    margin-top: 0 !important;
+    max-width: none !important;
+    min-width: 0 !important;
+    text-align: left !important;
+    width: auto !important;
+  }
+}
+
+.singlepage .wpep-product-table .pDetails span.product_label:last-child,
+.singlepage .wpep-product-table .wpep-product-copy .product_label {
+  color: #111827 !important;
+  font-weight: 600 !important;
+  margin-top: 0 !important;
+}
+
+/* Keep the native input out of the visual file cards; the dropzone opens it. */
+.singlepage .file-upload-wrapper .file-upload-field {
+  width: 1px !important;
+  height: 1px !important;
+  min-height: 1px !important;
+  padding: 0 !important;
+  top: 1px;
+  left: 1px;
+  z-index: -1;
 }

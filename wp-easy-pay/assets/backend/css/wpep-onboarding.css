@@ -1,4 +1,9 @@
 /* wpep-onboarding.css */
+
+body.toplevel_page_wpep-onboarding #wpcontent {
+	padding-left: 0 !important;
+}
+
 #toplevel_page_wpep-onboarding ul.wp-submenu-wrap li:nth-child(11) a[href="admin.php?page=get_pro_menu"] {
     color: white !important;
     font-weight: 500;

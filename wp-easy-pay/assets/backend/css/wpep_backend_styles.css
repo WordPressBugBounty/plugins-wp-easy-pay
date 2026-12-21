@@ -1,5 +1,10 @@
 @charset "UTF-8";
-@import url("https://stackpath.bootstrapcdn.com/font-awesome/4.7.0/css/font-awesome.min.css");
+@import url("../vendor/font-awesome-4/css/font-awesome.min.css");
+
+/* Enqueued only on WP Easy Pay admin screens — overrides core #wpcontent padding. */
+#wpcontent {
+  padding-left: 0 !important;
+}
 
 #tabs-list li.active-tab label.panel-label {
   background-color: white;
@@ -601,7 +606,7 @@ pre {
 }
 
 .wrap {
-  margin: 25px 20px;
+  margin: 25px 30px !important;
 }
 
 .wrap h1.wp-heading-inline {
@@ -722,7 +727,7 @@ ease-in-out;
   padding: 0px 15px;
   font-size: 14px;
   line-height: 35px;
-  color: #495057;
+  color: #262626;
   background-color: #cce0ff40;
   background-clip: padding-box;
   border: 1px solid #C6DCFE;
@@ -1646,8 +1651,17 @@ h3.titleSquare .fa.fa-check-square {
 }
 
 .post-type-wp_easy_pay .form-wrap.form-builder .btn,
-.post-type-wp_easy_pay .form-wrap.form-builder .form-control {
+.post-type-wp_easy_pay .form-wrap.form-builder input.form-control,
+.post-type-wp_easy_pay .form-wrap.form-builder textarea.form-control,
+.post-type-wp_easy_pay .form-wrap.form-builder [contenteditable].form-control {
   background-image: none;
+  border-radius: 0px;
+  height: 50px;
+}
+
+.post-type-wp_easy_pay .form-wrap.form-builder select.form-control {
+  -webkit-appearance: menulist;
+  appearance: auto;
   border-radius: 0px;
   height: 50px;
 }
@@ -1934,28 +1948,24 @@ ul.striped > :nth-child(odd) {
 .updates-table td input[type="radio"],
 .widefat tfoot td input[type="checkbox"],
 .widefat tfoot td input[type="radio"],
-.widefat th input input[type="radio"],
-.widefat th input input[type="checkbox"],
-.widefat thead td input[type="checkbox"],
-.widefat thead td input[type="radio"] {
-  box-shadow: none;
-  border: 1px solid #f0f3ff;
-  border-radius: 4px;
-  background: #dbe2ff;
-  width: 18px;
-  min-width: 18px;
-  height: 18px;
-}
-
+.widefat tbody th.check-column input[type="radio"],
+.widefat tbody th.check-column input[type="checkbox"],
+.widefat thead td.check-column input[type="checkbox"],
+.widefat thead td.check-column input[type="radio"],
+.widefat tfoot td.check-column input[type="checkbox"],
+.widefat tfoot td.check-column input[type="radio"],
 .check-column input[type="checkbox"],
 .check-column input[type="radio"] {
   box-shadow: none;
   border: 1px solid #f0f3ff;
   border-radius: 4px;
   background: #dbe2ff;
-  width: 18px;
-  min-width: 18px;
+  display: inline-block;
   height: 18px;
+  margin: 0 0 0 20px !important;
+  min-width: 18px;
+  vertical-align: middle;
+  width: 18px;
 }
 
 table input[type="checkbox"]:focus,
@@ -2120,12 +2130,27 @@ table.widefat {
 .widefat tbody th.check-column,
 .widefat tfoot td.check-column,
 .widefat thead td.check-column {
-  padding: 0px 40px 0px 10px;
+  box-sizing: border-box;
   border-top: 1px solid #d9d9d9;
+  max-width: 52px;
+  min-width: 52px;
+  padding: 0 6px 0 5px !important;
+  text-align: left;
   vertical-align: middle;
+  width: 52px;
 }
+
 .widefat thead td.check-column {
   border-top: none;
+}
+
+body.post-type-wp_easy_pay .wp-list-table .column-cb,
+body.post-type-wpep_coupons .wp-list-table .column-cb,
+body.post-type-wpep_subscriptions .wp-list-table .column-cb,
+body.post-type-wpep_reports .wp-list-table .column-cb {
+  max-width: 65px;
+  min-width: 65px;
+  width: 65px;
 }
 
 .widefat td,
@@ -2576,8 +2601,8 @@ tr.inline-edit-row td {
 .wp-core-ui .button.disabled,
 .wp-core-ui .button:disabled,
 .wp-core-ui .button[disabled] {
-  border-color: #f0f3ff !important;
-  background: #f0f3ff !important;
+  border-color: #dae2ff !important;
+  background: #dae2ff !important;
 }
 h3.AllPaymentFormHeading {
     font-family: Figtree;
@@ -3338,6 +3363,22 @@ body.post-type-wpep_subscriptions .misc-pub-section,
   padding-right: 15px;
 }
 
+body.post-type-wpep_subscriptions #minor-publishing-actions,
+body.post-type-wpep_subscriptions .misc-pub-section,
+.post-type-wpep_reports #minor-publishing-actions,
+.post-type-wpep_reports .misc-pub-section {
+  padding-bottom: 15px;
+}
+
+.post-type-wp_easy_pay.post-new-php #minor-publishing-actions,
+.post-type-wp_easy_pay.post-status-auto-draft #minor-publishing-actions,
+.post-type-wp_easy_pay.post-status-new #minor-publishing-actions,
+.post-type-wp_easy_pay.post-new-php .misc-pub-section,
+.post-type-wp_easy_pay.post-status-auto-draft .misc-pub-section,
+.post-type-wp_easy_pay.post-status-new .misc-pub-section {
+  padding-bottom: 15px;
+}
+
 table.wpep_table_muf td,
 table.wpep_table_muf th {
   padding-left: 15px;
@@ -4057,12 +4098,12 @@ a.connectSquarePop:focus {
 
 #payment_tabular {
   margin-bottom: 10px !important;
-  margin-top: 35px !important;
+  margin-top: 20px !important;
 }
 
 #tabular_layout_for_square {
   margin-bottom: 10px !important;
-  margin-top: 35px !important;
+  margin-top: 20px !important;
 }
 
 .timgfield {
@@ -4327,7 +4368,7 @@ a#wpep_reset_donation_goal {
 
 
 .integrations{
-  padding: 0px 15px;
+  padding: 0px 35px 15px 35px;
    background: #ffffff;
 }
 
@@ -5183,6 +5224,9 @@ label.googlePayTest::after, label.applePayTest::after {
 }
 label.paymentTypes {
     margin-right: 20px;
+}
+.extraSpacing span.pro_tag{
+  padding: 4px 8px !important;
 }
 span.pro_tag {
     padding: 3px 8px;
@@ -6408,7 +6452,7 @@ div#wpep_additional_charges {
 }
 .couponImg img {
     width: 100%;
-    opacity: 0.4;
+    opacity: 0.7;
     background: white;
 }
 .integrationImg{
@@ -6686,6 +6730,11 @@ ease;
     border-radius: 2px;
     font-family: 'Figtree';
 }
+
+.saveSettingSquareConnectionBtn:disabled {
+    opacity: 0.45;
+    cursor: not-allowed;
+}
 .noteInSquareConnect {
   background: #a61b1b14;
   padding: 15px 15px;
@@ -6862,9 +6911,32 @@ span.subtitle strong {
     font-weight: 600;
 }
 
-.post-type-wp_easy_pay div#submitpost{
+/* Add New: keep Save Draft + Publish on one row (pre-7.2 layout); contain overflow in sidebar */
+.post-type-wp_easy_pay.post-new-php div#submitpost,
+.post-type-wp_easy_pay.post-status-auto-draft div#submitpost,
+.post-type-wp_easy_pay.post-status-new div#submitpost {
     display: flex;
+    flex-direction: row;
+    flex-wrap: nowrap;
+    align-items: flex-start;
+    width: 100%;
+    max-width: 100%;
+    box-sizing: border-box;
+    overflow: hidden;
 }
+
+.post-type-wp_easy_pay.post-new-php #minor-publishing,
+.post-type-wp_easy_pay.post-status-auto-draft #minor-publishing,
+.post-type-wp_easy_pay.post-status-new #minor-publishing {
+    flex: 1 1 auto;
+    min-width: 0;
+}
+
+.post-type-wp_easy_pay #submitdiv .inside {
+    overflow: hidden;
+    box-sizing: border-box;
+}
+
 /* Before publish: hide trash row so Publish button aligns */
 .post-type-wp_easy_pay.post-status-draft #delete-action,
 .post-type-wp_easy_pay.post-status-auto-draft #delete-action,
@@ -6872,20 +6944,49 @@ span.subtitle strong {
 .post-type-wp_easy_pay.post-new-php #delete-action {
     display: none;
 }
-.post-type-wp_easy_pay.post-status-draft div#major-publishing-actions,
-.post-type-wp_easy_pay.post-status-auto-draft div#major-publishing-actions,
-.post-type-wp_easy_pay.post-status-new div#major-publishing-actions,
-.post-type-wp_easy_pay.post-new-php div#major-publishing-actions {
+.post-type-wp_easy_pay.post-status-draft div#major-publishing-actions {
     display: flex;
     flex-direction: column;
     align-items: stretch;
     width: 100%;
     padding: 9px 15px;
 }
+
+.post-type-wp_easy_pay.post-status-auto-draft div#major-publishing-actions,
+.post-type-wp_easy_pay.post-status-new div#major-publishing-actions,
+.post-type-wp_easy_pay.post-new-php div#major-publishing-actions {
+    display: flex;
+    flex-direction: row;
+    flex-wrap: nowrap;
+    align-items: center;
+    justify-content: flex-end;
+    flex: 0 1 auto;
+    min-width: 0;
+    width: auto;
+    border-top: 0;
+    padding: 10px 10px 0 0;
+}
+
+.post-type-wp_easy_pay.post-status-auto-draft #publishing-action,
+.post-type-wp_easy_pay.post-status-new #publishing-action,
+.post-type-wp_easy_pay.post-new-php #publishing-action {
+    margin-left: 0;
+    flex: 0 1 auto;
+    min-width: 0;
+}
+
 .post-type-wp_easy_pay.post-status-publish div#major-publishing-actions {
     display: flex;
     flex-direction: row-reverse;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
     padding: 9px 15px;
+}
+
+.post-type-wp_easy_pay.post-status-publish #publishing-action input#publish {
+    margin: 0;
 }
 .post-type-wp_easy_pay.post-status-publish #delete-action {
     display: block;
@@ -6909,13 +7010,7 @@ span.subtitle strong {
     font-weight: 600;
     font-family: Figtree;
     padding: 0px 25px;
-    margin: 0px 0px 0px -15px;
-}
-.post-type-wp_easy_pay.post-status-draft #publishing-action input#publish,
-.post-type-wp_easy_pay.post-status-auto-draft #publishing-action input#publish,
-.post-type-wp_easy_pay.post-status-new #publishing-action input#publish,
-.post-type-wp_easy_pay.post-new-php #publishing-action input#publish {
-    margin: 0;
+    margin: 0px 0px 0px -15px !important;
 }
 a.submitdelete.deletion {
     padding: 0px 7px;
@@ -6934,6 +7029,11 @@ a.submitdelete.deletion {
     display: none;
 }
 .post-type-wp_easy_pay.post-status-draft div#minor-publishing {
+    display: none;
+}
+
+/* Published edit: preview + misc hidden via JS; collapse empty minor block */
+.post-type-wp_easy_pay.post-status-publish #minor-publishing {
     display: none;
 }
 

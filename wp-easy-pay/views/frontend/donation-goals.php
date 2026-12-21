@@ -5,6 +5,11 @@
  * @package WP_Easy_Pay
  */
 
+
+if ( ! defined( 'ABSPATH' ) ) {
+	exit;
+}
+
 ?>
 <div class="form-group cusPaymentSec donationGoalWrapper">
 	<div class="s_ft">

@@ -6,6 +6,11 @@
  * @package WP_Easy_Pay
  */
 
+
+if ( ! defined( 'ABSPATH' ) ) {
+	exit;
+}
+
 $wpep_square_admin_email_to_field = get_post_meta( get_the_ID(), 'wpep_square_admin_email_to_field', true );
 
 if ( empty( $wpep_square_admin_email_to_field ) ) {

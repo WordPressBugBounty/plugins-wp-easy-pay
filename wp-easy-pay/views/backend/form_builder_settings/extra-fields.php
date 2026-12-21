@@ -6,6 +6,11 @@
  * @package WP_Easy_Pay
  */
 
+
+if ( ! defined( 'ABSPATH' ) ) {
+	exit;
+}
+
 $form_fields = get_post_meta( get_the_ID(), 'wpep_square_form_builder_fields', true );
 ?>
 
@@ -53,7 +58,7 @@ $form_fields = get_post_meta( get_the_ID(), 'wpep_square_form_builder_fields', t
 				</div>
 			</div>
 			<div class="integration_button_div">
-				<a href="https://wpeasypay.com/pricing?utm_source=plugin&utm_medium=extra_fields" target="_blank" rel="noopener noreferrer" class="wpep-no-save-popup">
+				<a href="https://wpeasypay.com/pricing" target="_blank" rel="noopener noreferrer" class="wpep-no-save-popup">
 					<button type="button" class="upgradeBtn">
 						Upgrade Now <img src="<?php echo esc_url( WPEP_ROOT_URL . 'assets/backend/img/upgrade-btn-arrow.png' ); ?>" class="" /> 
 					</button>

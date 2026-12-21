@@ -9,6 +9,9 @@ jQuery( document ).ready(
 
 				jQuery( '#wpep_popup-' + form_id ).fadeIn(
 					function () {
+						if ( typeof window.wpepResetOtherAmountUnlessSelected === 'function' ) {
+							window.wpepResetOtherAmountUnlessSelected( form_id );
+						}
 						if ( typeof window.wpepScheduleTurnstileInit === 'function' ) {
 							window.wpepScheduleTurnstileInit( form_id );
 						}

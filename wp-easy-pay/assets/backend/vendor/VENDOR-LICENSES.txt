@@ -1,0 +1,12 @@
+Bundled libraries for WordPress.org Guideline 8. These files are loaded from this plugin. They are not loaded from a CDN.
+
+- CKEditor 5 classic 27.1.0 — GPL-2.0-or-later — https://ckeditor.com/
+- Chart.js — MIT — https://www.chartjs.org/
+- chartjs-plugin-zoom 1.2.1 — MIT — https://www.chartjs.org/chartjs-plugin-zoom/
+- Date Range Picker — MIT — https://www.daterangepicker.com/
+- jQuery UI 1.12.1 base theme — MIT — https://jqueryui.com/
+- Bootstrap 5.3.3 CSS — MIT — https://getbootstrap.com/
+- Font Awesome 4.7 and 7.0 — Fonts: SIL OFL 1.1, CSS: MIT — https://fontawesome.com/license/free
+- Fine Uploader 5.14.2 — MIT — https://fineuploader.com/
+
+Moment.js is not bundled. The date range picker uses the Moment script registered by WordPress.

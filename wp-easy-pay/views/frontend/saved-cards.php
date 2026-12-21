@@ -12,9 +12,14 @@
  * @license    GPL-2.0-or-later
  */
 
+
+if ( ! defined( 'ABSPATH' ) ) {
+	exit;
+}
+
 ?>
 
-<ul class="cardList">
+<ul class="cardList wpep-saved-card-list">
 
 	<?php
 
@@ -22,7 +27,7 @@
 		echo "<input type='hidden' id='wpep_square_customer_id' value='" . esc_attr( $wpep_square_customer_cof[0]['card_customer_id'] ) . "' />";
 		foreach ( $wpep_square_customer_cof as $card ) {
 			$cof_changed = str_replace( 'ccof:', 'doc:', $card['card_id'] );
-			echo '<li>';
+			echo "<li class='wpep-saved-card-item'>";
 
 			echo "<div class='inputGroup'>";
 			echo "<input id='" . esc_attr( md5( $card['card_id'] ) ) . "' type='radio' name='card_on_file' value='" . esc_attr( $cof_changed ) . "'/>";

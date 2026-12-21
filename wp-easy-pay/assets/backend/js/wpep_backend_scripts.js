@@ -160,7 +160,11 @@ jQuery('input.panel-radios').on('change', function() {
 
 	jQuery('#wpep-clear-logs-btn').on('click', function(e) {
 		e.preventDefault();
-		
+
+		if (jQuery(this).prop('disabled')) {
+			return;
+		}
+
 		if (confirm('Are you sure you want to delete all logs? This action cannot be undone.\n\nClick "OK" to confirm or "Cancel" to abort.')) {
 			// Show loading state
 			var $button = jQuery(this);
@@ -193,6 +197,50 @@ jQuery('input.panel-radios').on('change', function() {
 		}
 	});
 
+	function wpepIsValidGlobalSquareLocationVal(val) {
+		if (val === null || val === undefined) {
+			return false;
+		}
+		var trimmed = String(val).trim();
+		if ('' === trimmed || '0' === trimmed || '1' === trimmed) {
+			return false;
+		}
+		if ('select location' === trimmed.toLowerCase()) {
+			return false;
+		}
+		return trimmed.length >= 4;
+	}
+
+	function wpepSyncGlobalSquareSaveButtons() {
+		jQuery('.contentWrapGlobal .squareConnected').each(function () {
+			var $block = jQuery(this);
+			var $select = $block.find('select.wpep-square-location-select').first();
+			var $btn = $block.find('.saveSettingSquareConnectionBtn').first();
+			if (!$select.length || !$btn.length) {
+				return;
+			}
+			$btn.prop('disabled', !wpepIsValidGlobalSquareLocationVal($select.val()));
+		});
+	}
+
+	if (jQuery('.contentWrapGlobal').length) {
+		wpepSyncGlobalSquareSaveButtons();
+		jQuery(document).on('change', '.contentWrapGlobal select.wpep-square-location-select', wpepSyncGlobalSquareSaveButtons);
+
+		jQuery('.contentWrapGlobal form.wpeasyPay-form').on('submit', function (e) {
+			var blocked = false;
+			jQuery(this).find('.squareConnected:visible').each(function () {
+				var $select = jQuery(this).find('select.wpep-square-location-select').first();
+				if ($select.length && !wpepIsValidGlobalSquareLocationVal($select.val())) {
+					blocked = true;
+				}
+			});
+			if (blocked) {
+				e.preventDefault();
+			}
+		});
+	}
+
 	function wpepHandleQuantityBox() {
 		var isDonationRecurring = jQuery('#paymentTypeDonationRecurring').is(':checked');
 		var isSubscription      = jQuery('#paymentTypeSubscription').is(':checked');
@@ -217,60 +265,7 @@ jQuery('input.panel-radios').on('change', function() {
 		wpepHandleQuantityBox();
 	});
 
-	var env = '';
-	if(jQuery('.applePayEnableTest:checked').length){
-		env = '_test';
-		if (jQuery('.applePayEnableTest').is(':checked')) {
-            // Show the Verify domain button if checked
-            jQuery('.apple_verify_domain_test').show();
-			wpep_verify_apple_domain(env);
-        } else {
-            // Hide the Verify domain button if unchecked
-            jQuery('.apple_verify_domain_test').hide();
-        }
-	}
-	jQuery('.applePayEnableTest').on('change', function() {
-        // Check if the checkbox is checked
-        if (jQuery(this).is(':checked')) {
-            // Show the Verify domain button if checked
-            jQuery('.apple_verify_domain_test').show();
-        } else {
-            // Hide the Verify domain button if unchecked
-            jQuery('.apple_verify_domain_test').hide();
-        }
-    });
-	jQuery(".apple_verify_domain_test").click(function (event) {
-		env = '_test';
-        event.preventDefault();
-		wpep_verify_apple_domain(env);
-    });
-	if(jQuery('.applePayEnable:checked').length){
-		if (jQuery('.applePayEnable').is(':checked')) {
-			env = '';
-            // Show the Verify domain button if checked
-            jQuery('.apple_verify_domain').show();
-			wpep_verify_apple_domain(env);
-        } else {
-            // Hide the Verify domain button if unchecked
-            jQuery('.apple_verify_domain').hide();
-        }
-	}
-	jQuery('.applePayEnable').on('change', function() {
-        // Check if the checkbox is checked
-        if (jQuery(this).is(':checked')) {
-            // Show the Verify domain button if checked
-            jQuery('.apple_verify_domain').show();
-        } else {
-            // Hide the Verify domain button if unchecked
-            jQuery('.apple_verify_domain').hide();
-        }
-    });
-	jQuery(".apple_verify_domain").click(function (event) {
-		env = '';
-        event.preventDefault();
-		wpep_verify_apple_domain(env);
-    });
-	 jQuery("#square-product-search-box").on("input", function () {
+	jQuery("#square-product-search-box").on("input", function () {
         if (jQuery(this).val().length > 0) {
             jQuery("#clearSearch").show(); // Show clear icon
         } else {
@@ -540,44 +535,6 @@ jQuery('input.panel-radios').on('change', function() {
 		});
 	});
 
-	jQuery('input[type=radio][name=recaptcha_version]').change(function() {
-		if (this.value === 'v2') {
-		  
-		  
-		  jQuery('input[type=text][name=recaptcha_site_key_v2]').prop('required',true);
-		  jQuery('input[type=text][name=recaptcha_secret_key_v2]').prop('required',true);
-		  jQuery('input[type=text][name=recaptcha_site_key_v3]').removeAttr("required");
-		  jQuery('input[type=text][name=recaptcha_secret_key_v3]').removeAttr("required");
-		  
-		  jQuery('.recaptcha-v2').show();
-		  jQuery('.recaptcha-v3').hide();
-		  
-		}
-		else if (this.value === 'v3') {
-		  
-		 
-		  jQuery('input[type=text][name=recaptcha_site_key_v3]').prop('required',true);
-		  jQuery('input[type=text][name=recaptcha_secret_key_v3]').prop('required',true);
-		  jQuery('input[type=text][name=recaptcha_site_key_v2]').removeAttr("required");
-		  jQuery('input[type=text][name=recaptcha_secret_key_v2]').removeAttr("required");
-		  jQuery('.recaptcha-v3').show();
-		  jQuery('.recaptcha-v2').hide();
-		  
-		}
-	});
-	
-	if(jQuery('input[type=radio][name=recaptcha_version]:checked').val()  === 'v2'){
-	
-		jQuery('input[type=text][name=recaptcha_site_key_v3]').removeAttr("required");
-		jQuery('input[type=text][name=recaptcha_secret_key_v3]').removeAttr("required");
-		
-		
-	}else if (jQuery('input[type=radio][name=recaptcha_version]:checked').val() === 'v3') {
-	
-		jQuery('input[type=text][name=recaptcha_site_key_v2]').removeAttr("required");
-		jQuery('input[type=text][name=recaptcha_secret_key_v2]').removeAttr("required");
-		
-	}
 }); 
 
 function setCookie(cname, cvalue, exdays) {
@@ -1421,37 +1378,6 @@ jQuery(
 	}
 );
 
-function wpep_verify_apple_domain(env) {
-	jQuery('.apple_domain_error'+env).text('');
-	jQuery('.apple_verify_domain'+env).prop('disabled', true);
-	jQuery('.apple_verify_domain'+env).text('Verifying');
-	var data = {
-		'action' : 'wpep_verify_apple_domain',
-		'form_id' : jQuery('#post_ID').val(),
-		'verify_apple_nonce' : jQuery('#apple_domain_verification').val(),
-	}
-	jQuery.ajax({
-		url: wpep_hide_elements.ajax_url, // Replace with your server-side URL
-		type: 'POST', // Or 'GET' depending on your backend
-		data: data, // Send the input value to the server
-		success: function (response) {
-			var response = JSON.parse(response);
-			if(response.verification_result){
-				jQuery('.apple_verify_domain'+env).html('<i class="fa fa-check-square" aria-hidden="true"></i> Verified');
-				jQuery('.apple_verify_domain'+env).prop('disabled', true);
-			} else {
-				jQuery('.apple_verify_domain'+env).text('Verify domain');
-				jQuery('.apple_domain_error'+env).text(response.message);
-				jQuery('.apple_verify_domain'+env).prop('disabled', false);
-			}
-		},
-		error: function (xhr, status, error) {
-			// Handle errors
-			console.error('AJAX Error:', error);
-		}
-	});
-}
-
 function wpep_get_form_builder_data() {
 	var form_json_data = fb.actions.getData( 'json', true );
 	jQuery( '#wpep_form_builder_json' ).val( form_json_data );
@@ -1648,11 +1574,22 @@ function wpepHandleOneTimeRecurringSettings() {
 wpepHandleOneTimeRecurringSettings();
 jQuery('input[name="wpep_otr_display_mode"], #wpep_otr_notice_text, select[name="wpep_subscription_cycle"]').on('change keyup', wpepHandleOneTimeRecurringSettings);
 
+function wpepToggleDonationGoalClosedMessage() {
+	if ( jQuery( '#wpep_donation_goal_form_close' ).is( ':checked' ) ) {
+		jQuery( '#donation-goal-closed-message' ).show();
+	} else {
+		jQuery( '#donation-goal-closed-message' ).hide();
+	}
+}
+
+jQuery( document ).on( 'change', '#wpep_donation_goal_form_close', wpepToggleDonationGoalClosedMessage );
+
 window.addEventListener('load', function () {
 	if (payment_type == 'donation') {
 
 		jQuery( '#donation-goal' ).show();
 		jQuery( '#donation' ).show();
+		wpepToggleDonationGoalClosedMessage();
 	
 	} else {
 		jQuery( '#donation-goal' ).hide();
@@ -1727,6 +1664,7 @@ jQuery( 'input[type=radio][name=wpep_square_payment_type]' ).change(
 		if ( this.value == 'donation' ) {
 
 			jQuery( '#donation-goal' ).show();
+			wpepToggleDonationGoalClosedMessage();
 		
 		} else {
 
@@ -2372,24 +2310,4 @@ jQuery("#btn_wpep_gen_code").on("click", function(e) {
 	
 })();
 
-// Onboarding: Quick Walkthrough - play reveals YouTube iframe (same box, autoplay muted).
-jQuery(function($) {
-	$(document).on('click', '.wpep-onboarding-walkthrough .play-btn-new', function(e) {
-		console.log('dasdasda');
-		e.preventDefault();
-		var $area = $(this).closest('.wpep-onboarding-walkthrough');
-		var $preview = $area.find('.video-thumbnail-preview');
-		var $embed = $area.find('.video-thumbnail-embed');
-		var $iframe = $embed.find('iframe');
-
-		if ($iframe.length) {
-			var embedSrc = $iframe.attr('data-src') || $iframe.data('src');
-			if (embedSrc && !$iframe.attr('src')) {
-				$iframe.attr('src', embedSrc);
-			}
-		}
-
-		$preview.addClass('d-none');
-		$embed.removeClass('d-none').attr('aria-hidden', 'false');
-	});
-});
+// Onboarding walkthrough opens in a new tab (no admin iframe embed).

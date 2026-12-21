@@ -1,9 +1,9 @@
 <?php return array(
     'root' => array(
         'name' => '__root__',
-        'pretty_version' => 'dev-d867bc5ff15a5567a903d3c8f09c8b8c005adbc4',
-        'version' => 'dev-d867bc5ff15a5567a903d3c8f09c8b8c005adbc4',
-        'reference' => 'd867bc5ff15a5567a903d3c8f09c8b8c005adbc4',
+        'pretty_version' => 'dev-7672f9a598c3815b03e906a95f318836eb980645',
+        'version' => 'dev-7672f9a598c3815b03e906a95f318836eb980645',
+        'reference' => '7672f9a598c3815b03e906a95f318836eb980645',
         'type' => 'library',
         'install_path' => __DIR__ . '/../../',
         'aliases' => array(),
@@ -11,9 +11,9 @@
     ),
     'versions' => array(
         '__root__' => array(
-            'pretty_version' => 'dev-d867bc5ff15a5567a903d3c8f09c8b8c005adbc4',
-            'version' => 'dev-d867bc5ff15a5567a903d3c8f09c8b8c005adbc4',
-            'reference' => 'd867bc5ff15a5567a903d3c8f09c8b8c005adbc4',
+            'pretty_version' => 'dev-7672f9a598c3815b03e906a95f318836eb980645',
+            'version' => 'dev-7672f9a598c3815b03e906a95f318836eb980645',
+            'reference' => '7672f9a598c3815b03e906a95f318836eb980645',
             'type' => 'library',
             'install_path' => __DIR__ . '/../../',
             'aliases' => array(),

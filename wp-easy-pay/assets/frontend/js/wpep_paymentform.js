@@ -3,190 +3,10 @@ let afterpay = {};
 let cashAppPay = {};
 let applePay = {};
 let recaptcha = '';
-window.wpepTurnstileWidgets = window.wpepTurnstileWidgets || {};
-window.wpepTurnstileReadyQueue = window.wpepTurnstileReadyQueue || [];
-
-/**
- * Check whether the Turnstile container is actually visible to the user.
- *
- * @param {HTMLElement} container Turnstile container element.
- * @return {boolean}
- */
-window.wpepIsTurnstileContainerVisible = function (container) {
-	if (!container) {
-		return false;
-	}
-
-	var node = container;
-	while (node && node !== document.documentElement) {
-		var style = window.getComputedStyle(node);
-		if (style.display === 'none' || style.visibility === 'hidden') {
-			return false;
-		}
-		node = node.parentElement;
-	}
-
-	return container.getClientRects().length > 0;
-};
-
-/**
- * Check whether Turnstile render API is ready.
- *
- * @return {boolean}
- */
-window.wpepIsTurnstileApiReady = function () {
-	return typeof turnstile !== 'undefined' && typeof turnstile.render === 'function';
-};
-
-/**
- * Ensure Turnstile api.js is available without loading duplicates.
- *
- * @param {Function} callback Callback when turnstile.render is available.
- */
-window.wpepEnsureTurnstileApi = function (callback) {
-	if (window.wpepIsTurnstileApiReady()) {
-		callback();
-		return;
-	}
-
-	window.wpepTurnstileReadyQueue.push(callback);
-	if (window.wpepTurnstileScriptLoading) {
-		return;
-	}
-	window.wpepTurnstileScriptLoading = true;
-
-	var flushReadyQueue = function () {
-		var queue = window.wpepTurnstileReadyQueue || [];
-		window.wpepTurnstileReadyQueue = [];
-		for (var i = 0; i < queue.length; i++) {
-			if (typeof queue[i] === 'function') {
-				queue[i]();
-			}
-		}
-	};
-
-	var waitForTurnstile = function (attempts) {
-		if (window.wpepIsTurnstileApiReady()) {
-			window.wpepTurnstileScriptLoading = false;
-			flushReadyQueue();
-			return;
-		}
-		if (attempts <= 0) {
-			window.wpepTurnstileScriptLoading = false;
-			return;
-		}
-		setTimeout(function () {
-			waitForTurnstile(attempts - 1);
-		}, 200);
-	};
-
-	if (document.querySelector('script[src*="challenges.cloudflare.com/turnstile/v0/api.js"]')) {
-		waitForTurnstile(50);
-		return;
-	}
-
-	var script = document.createElement('script');
-	script.src = 'https://challenges.cloudflare.com/turnstile/v0/api.js?render=explicit';
-	script.setAttribute('data-cfasync', 'false');
-	script.onload = function () {
-		waitForTurnstile(20);
-	};
-	script.onerror = function () {
-		window.wpepTurnstileScriptLoading = false;
-	};
-	document.head.appendChild(script);
-};
-
-/**
- * Render Cloudflare Turnstile explicitly for a WPEP form widget container.
- *
- * @param {number|string} currentFormId Form post ID.
- */
-window.wpepInitTurnstile = function (currentFormId) {
-	if (typeof wpep_local_vars === 'undefined' || wpep_local_vars.captcha_provider !== 'turnstile') {
-		return;
-	}
-
-	var siteKey = wpep_local_vars.turnstile_site_key;
-	if (!siteKey) {
-		return;
-	}
-
-	var containerId = 'wpep-turnstile-' + currentFormId;
-	var container = document.getElementById(containerId);
-	if (!container || !window.wpepIsTurnstileContainerVisible(container)) {
-		return;
-	}
-
-	if (window.wpepTurnstileWidgets[currentFormId]) {
-		return;
-	}
-
-	if (container.querySelector('iframe, input[name="cf-turnstile-response"]')) {
-		window.wpepTurnstileWidgets[currentFormId] = true;
-		return;
-	}
-
-	window.wpepEnsureTurnstileApi(function () {
-		if (!window.wpepIsTurnstileApiReady() || window.wpepTurnstileWidgets[currentFormId]) {
-			return;
-		}
-
-		if (!window.wpepIsTurnstileContainerVisible(container)) {
-			return;
-		}
-
-		// Do not use turnstile.ready() — Formidable and other plugins load
-		// api.js with async/defer, which breaks turnstile.ready().
-		try {
-			window.wpepTurnstileWidgets[currentFormId] = turnstile.render('#' + containerId, {
-				sitekey: siteKey,
-				theme: 'light',
-			});
-		} catch (e) {
-			delete window.wpepTurnstileWidgets[currentFormId];
-		}
-	});
-};
-
-/**
- * Retry Turnstile init until the widget container becomes visible (popup/wizard).
- *
- * @param {number|string} formId Form post ID.
- * @param {number} attempt Current retry count.
- */
-window.wpepScheduleTurnstileInit = function (formId, attempt) {
-	if (typeof wpep_local_vars === 'undefined' || wpep_local_vars.captcha_provider !== 'turnstile') {
-		return;
-	}
-
-	attempt = attempt || 0;
-	if (attempt > 30) {
-		return;
-	}
-
-	var container = document.getElementById('wpep-turnstile-' + formId);
-	if (!container) {
-		return;
-	}
-
-	window.wpepInitTurnstile(formId);
-
-	if (window.wpepTurnstileWidgets[formId] || container.querySelector('iframe')) {
-		return;
-	}
-
-	if (window.wpepIsTurnstileContainerVisible(container)) {
-		setTimeout(function () {
-			window.wpepScheduleTurnstileInit(formId, attempt + 1);
-		}, 250);
-		return;
-	}
-
-	setTimeout(function () {
-		window.wpepScheduleTurnstileInit(formId, attempt + 1);
-	}, 250);
-};
+/* Free build: CAPTCHA/Turnstile implementation is Pro-only (Guideline 5). */
+window.wpepTurnstileWidgets = {};
+window.wpepInitTurnstile = function () {};
+window.wpepScheduleTurnstileInit = function () {};
 
 let payments = null;
 let wpepPaymentsPromise = null;
@@ -336,6 +156,10 @@ function wpepWaitForSquare(maxWaitMs) {
 }
 
 async function wpepGetPayments() {
+	if (!wpepIsSquareAccountConnected()) {
+		throw new Error('Square account not connected');
+	}
+
 	if (payments) {
 		return payments;
 	}
@@ -453,6 +277,23 @@ function wpepCouponsEnabled() {
 	return jQuery('#wpep-coupons-' + formId).length > 0;
 }
 
+function wpepIsSquareAccountConnected() {
+	if (typeof wpep_local_vars === 'undefined' || typeof wpep_local_vars.square_account_connected === 'undefined') {
+		return true;
+	}
+	return wpep_local_vars.square_account_connected === true
+		|| wpep_local_vars.square_account_connected === 1
+		|| wpep_local_vars.square_account_connected === '1';
+}
+
+function wpepDisablePayWhenSquareDisconnected(formId) {
+	if (wpepIsSquareAccountConnected()) {
+		return false;
+	}
+	jQuery('#theForm-' + formId).find('.wpep-single-form-submit-btn, .wpep-wizard-form-submit-btn, #sq-creditcard').addClass('wpep-disabled');
+	return true;
+}
+
 document.addEventListener('DOMContentLoaded', async function () {
 	jQuery('.loader').hide();
 	jQuery(document).on('click', '.form-wizard-next-btn', function () {
@@ -478,6 +319,10 @@ document.addEventListener('DOMContentLoaded', async function () {
 				var current_form_id = jQuery(this).data('id');
 				var currency = jQuery(this).data('currency');
 				let card;
+
+				if (wpepDisablePayWhenSquareDisconnected(current_form_id)) {
+					return;
+				}
 
 				if (wpep_local_vars.captcha_provider === 'turnstile') {
 					window.wpepScheduleTurnstileInit(current_form_id);
@@ -537,111 +382,6 @@ document.addEventListener('DOMContentLoaded', async function () {
 					}
 				}
 
-				if (wpep_local_vars.applepay == 'on') {
-
-					var applePayButtonTarget = '';
-					jQuery('#wpep-selected-amount-' + current_form_id).val(jQuery('#amount_display_' + current_form_id).html());
-
-					applePay[current_form_id] = await displayApplePay(payments, current_form_id, currency, applePay, applePayButtonTarget);
-
-					let timeoutpayId;
-
-					function handleDOMChanges(app_btn) {
-						clearTimeout(timeoutpayId);
-						timeoutpayId = setTimeout(async function () {
-
-							jQuery('#wpep-selected-amount-' + current_form_id).val(jQuery('#amount_display_' + current_form_id).html());
-
-							try {
-
-								jQuery('#applePay-' + current_form_id).remove();
-								jQuery('#applePayfather-' + current_form_id).append('<div id="applePay-' + current_form_id + '" class="apple-pay-button tab-content-' + current_form_id + '"></div>');
-
-								var applePayButtonTarget = document.getElementById('applePay-' + current_form_id);
-								jQuery('#applePayfather-' + current_form_id).css('display', 'none');
-								applePay[current_form_id] = await displayApplePay(payments, current_form_id, currency, applePay, applePayButtonTarget);
-								//jQuery('#testing_apple').html('');
-								applePayButtonTarget.addEventListener('click', eventHandlerapple);
-
-								setTimeout(function () {
-									if (jQuery('#applePayfather-' + current_form_id).hasClass('current')) {
-										jQuery('#applePayfather-' + current_form_id).css('display', 'block');
-									}
-								}, 1200); // 2000 milliseconds = 2 seconds
-
-
-							} catch (e) {
-								console.error('Initializing Applepay failed', e);
-							}
-						}, 10);
-					}
-					// Use Mutation Observer to detect DOM changes
-					const observer = new MutationObserver(handleDOMChanges);
-					// Observe changes in the amount display element
-					const amountDisplayElement = document.getElementById('amount_display_' + current_form_id);
-					if (amountDisplayElement) {
-						observer.observe(amountDisplayElement, { subtree: true, childList: true });
-					}
-					applePayButtonTarget = document.getElementById('applePay-' + current_form_id);
-					applePayButtonTarget.addEventListener('click', eventHandlerapple);
-
-					async function eventHandlerapple(event) {
-
-						event.preventDefault();
-						event.stopImmediatePropagation();
-						try {
-							card = '';
-							var res = false;
-							res = paymentButtonClicked(event, card, current_form_id, currency);
-
-							if (res || wpep_local_vars.wpep_show_wizard == 'on') {
-								const result = await applePay[current_form_id].tokenize();
-								if (result.status === 'OK') {
-									await handlePaymentMethodSubmission(event, applePay, current_form_id, currency, result.token);
-								}
-							} else {
-								event.preventDefault();
-								event.stopImmediatePropagation();
-							}
-						} catch (e) {
-							console.error(e);
-						}
-					};
-				}
-				if (wpep_local_vars.gpay == 'on') {
-					setTimeout(function () {
-						googlePay[current_form_id] = displayGooglePay(payments, current_form_id, currency, googlePay);
-						var googlePayButtonTarget = document.getElementById('google-pay-button-' + current_form_id);
-						googlePayButtonTarget.addEventListener('click', eventHandler);
-
-						async function eventHandler(event) {
-							event.preventDefault();
-							event.stopImmediatePropagation();
-
-							try {
-
-								card = '';
-								var res = false;
-								res = paymentButtonClicked(event, card, current_form_id, currency);
-
-								if (res || wpep_local_vars.wpep_show_wizard == 'on') {
-									const result = await googlePay[current_form_id].tokenize();
-
-									if (result.status === 'OK') {
-										await handlePaymentMethodSubmission(event, googlePay, current_form_id, currency, result.token);
-									}
-								} else {
-									event.preventDefault();
-									event.stopImmediatePropagation();
-								}
-							} catch (e) {
-								console.error(e);
-							}
-						};
-
-					}, 2000);
-				}
-
 				if (wpep_local_vars.afterpay == 'on') {
 
 					afterpay = displayAfterPay(payments, current_form_id, currency);
@@ -695,47 +435,6 @@ document.addEventListener('DOMContentLoaded', async function () {
 
 					});
 				}
-				if (wpep_local_vars.giftcard == 'on') {
-
-					var giftcard;
-					jQuery(`ul.wpep_tabs-${current_form_id} li.tab-link`).on('click', async function () {
-						const selectedTab = jQuery(this).data('tab');
-
-						if (selectedTab === 'giftcard-' + current_form_id) {
-
-							giftcard = await displayGiftcard(payments, current_form_id, currency);
-
-							jQuery('.wpep-single-form-' + current_form_id).click(async function (event) {
-								event.preventDefault();
-								var res = paymentButtonClicked(event, giftcard, current_form_id, currency);
-								if (res || wpep_local_vars.wpep_show_wizard == 'on') {
-									await handlePaymentMethodSubmissiongftcpay(event, giftcard, current_form_id, currency, false);
-								}
-							});
-
-							jQuery('.wpep-wizard-form-' + current_form_id).click(async function (event) {
-								event.preventDefault();
-								var res = paymentButtonClicked(event, giftcard, current_form_id, currency);
-								if (res || wpep_local_vars.wpep_show_wizard == 'on') {
-									const result = await giftcard.tokenize();
-									if (result.status === 'OK') {
-										await handlePaymentMethodSubmissiongftcpay(event, giftcard, current_form_id, currency, result.token);
-									}
-								}
-							});
-
-						}
-						else {
-
-							if (giftcard) {
-								giftcard.detach();
-							}
-
-						}
-					});
-
-				}
-
 				async function initializeACH(payments) {
 					let redirectURI = 'https://development-cloud.local/421-2/';
 					let transactionId = 'wpeasypay-01';
@@ -783,83 +482,6 @@ document.addEventListener('DOMContentLoaded', async function () {
 	}
 
 	function validateRecaptcha(current_form_id) {
-		// NEW: Check for new captcha provider system first
-		var captcha_provider = wpep_local_vars.captcha_provider || 'recaptcha';
-
-		// If none is selected, skip validation
-		if (captcha_provider === 'none' || !captcha_provider) {
-			return true;
-		}
-
-		// reCAPTCHA validation
-		if (captcha_provider === 'recaptcha') {
-			// Backward compatibility: also check old enable_recaptcha option
-			if (wpep_local_vars.enable_recaptcha === 'on' || captcha_provider === 'recaptcha') {
-				var recaptcha_val = (wpep_local_vars.recaptcha_version === 'v2')
-					? (typeof grecaptcha !== 'undefined' ? grecaptcha.getResponse() : '')
-					: jQuery('#g-recaptcha-response').val();
-
-				if (!recaptcha_val || recaptcha_val.length === 0) {
-					jQuery("#theForm-" + current_form_id + " .paymentsBlocks-" + current_form_id)
-						.prepend('<div class="wpep-alert wpep-alert-danger wpep-alert-dismissable"><a href="#" data-dismiss="alert" class="wpep-alert-close">×</a>Please verify that you are not a robot.</div>');
-					jQuery('.wpepLoader').remove();
-					return false;
-				}
-				recaptcha = recaptcha_val; // Update global variable
-				return recaptcha_val;
-			}
-		}
-
-		// hCaptcha validation
-		if (captcha_provider === 'hcaptcha') {
-			var hcaptcha_response = '';
-			if (typeof hcaptcha !== 'undefined') {
-				hcaptcha_response = hcaptcha.getResponse();
-			} else {
-				// Try to get from hidden input if available
-				hcaptcha_response = jQuery('textarea[name="h-captcha-response"]').val() || '';
-			}
-
-			if (!hcaptcha_response || hcaptcha_response.length === 0) {
-				jQuery("#theForm-" + current_form_id + " .paymentsBlocks-" + current_form_id)
-					.prepend('<div class="wpep-alert wpep-alert-danger wpep-alert-dismissable"><a href="#" data-dismiss="alert" class="wpep-alert-close">×</a>Please verify that you are not a robot.</div>');
-				jQuery('.wpepLoader').remove();
-				return false;
-			}
-			recaptcha = hcaptcha_response; // Update global variable
-			return hcaptcha_response;
-		}
-
-		// Turnstile validation — token must belong to this WPEP form only.
-		if (captcha_provider === 'turnstile') {
-			var turnstile_response = jQuery("#theForm-" + current_form_id).find('input[name="cf-turnstile-response"]').val() || '';
-
-			if (!turnstile_response || turnstile_response.length === 0) {
-				jQuery("#theForm-" + current_form_id + " .paymentsBlocks-" + current_form_id)
-					.prepend('<div class="wpep-alert wpep-alert-danger wpep-alert-dismissable"><a href="#" data-dismiss="alert" class="wpep-alert-close">×</a>Please verify that you are not a robot.</div>');
-				jQuery('.wpepLoader').remove();
-				return false;
-			}
-			recaptcha = turnstile_response; // Update global variable
-			return true; // Return true for success
-		}
-
-		// OLD: Backward compatibility for old enable_recaptcha option
-		if (wpep_local_vars.enable_recaptcha === 'on') {
-			var recaptcha_val = (wpep_local_vars.recaptcha_version === 'v2')
-				? (typeof grecaptcha !== 'undefined' ? grecaptcha.getResponse() : '')
-				: jQuery('#g-recaptcha-response').val();
-
-			if (!recaptcha_val || recaptcha_val.length === 0) {
-				jQuery("#theForm-" + current_form_id + " .paymentsBlocks-" + current_form_id)
-					.prepend('<div class="wpep-alert wpep-alert-danger wpep-alert-dismissable"><a href="#" data-dismiss="alert" class="wpep-alert-close">×</a>Please verify that you are not a robot.</div>');
-				jQuery('.wpepLoader').remove();
-				return false;
-			}
-			recaptcha = recaptcha_val; // Update global variable
-			return true; // Return true for success
-		}
-
 		return true;
 	}
 
@@ -1382,17 +1004,22 @@ document.addEventListener('DOMContentLoaded', async function () {
 		jQuery('form[data-id="' + current_form_id + '"] input[type="tel"]').each(
 			function () {
 				if (jQuery(this).data('label') !== '' && typeof jQuery(this).data('label') !== 'undefined') {
+					var telField = jQuery(this).closest('.tel-field');
+					var telValue = typeof window.wpepGetPhoneValue === 'function' && telField.length
+						? window.wpepGetPhoneValue(telField)
+						: jQuery(this).val();
+
 					form_values.push(
 						{
 							label: jQuery(this).data('label'),
-							value: jQuery(this).val()
+							value: telValue
 						}
 					);
 				}
 			}
 		);
 
-		jQuery('form[data-id="' + current_form_id + '"] input[type="password"]').each(
+		jQuery('form[data-id="' + current_form_id + '"] .wpep-password-input, form[data-id="' + current_form_id + '"] input[type="password"]').each(
 			function () {
 				if (jQuery(this).data('label') !== '' && typeof jQuery(this).data('label') !== 'undefined') {
 					form_values.push(
@@ -1773,29 +1400,7 @@ document.addEventListener('DOMContentLoaded', async function () {
 		}
 	}
 
-	async function handlePaymentMethodSubmissiongftcpay(event, paymentMethod, current_form_id, currency) {
-
-		jQuery("#theForm-" + current_form_id).append(jQuery('<div />').attr('class', 'wpepLoader').html('<div class="initial-load-animation"><div class="payment-image icomoonLib"><span class="icon-pay"></span></div><div class="loading-bar"><div class="blue-bar"></div></div></div>'));
-
-		if (!validateRecaptcha(current_form_id)) {
-			return;
-		}
-
-		try {
-
-			var amount = jQuery('input[name="wpep-selected-amount"]').val();
-
-			if (isNaN(amount)) {
-				amount = amount.replace("$", "");
-			}
-			tokenize(paymentMethod).then(token => {
-				createPayment(token, current_form_id, currency, false, false, recaptcha);
-			});
-
-		} catch (e) {
-			console.log(e)
-		}
-	}
+	
 
 	async function verifyBuyer(payments, token, amount, currency, intent, first_name, last_name, email) {
 
@@ -1836,6 +1441,9 @@ document.addEventListener('DOMContentLoaded', async function () {
 
 
 	function paymentButtonClicked(event, card, current_form_id, currency) {
+		if (event && typeof event.preventDefault === 'function') {
+			event.preventDefault();
+		}
 
 		var displayAmount = parseFloat(filterNum(jQuery('#amount_display_' + current_form_id).text()));
 		if (!isNaN(displayAmount)) {
@@ -1849,7 +1457,7 @@ document.addEventListener('DOMContentLoaded', async function () {
 		if (first_name != '' && last_name != '' && email != '') {
 			jQuery('.wpep-alert').remove();
 		}
-		var result1 = jQuery("#theForm-" + current_form_id + " .wizard-fieldset.show .fieldMainWrapper div.wpep-required input").filter(
+		var result1 = jQuery("#theForm-" + current_form_id + " .wizard-fieldset.show .fieldMainWrapper div.wpep-required input:not([type=\"checkbox\"]):not([type=\"radio\"]):not([type=\"color\"]):not(.wpep-color-value-input):not(.wpep-color-native)").filter(
 			function () {
 				return jQuery.trim(jQuery(this).val()).length == 0
 			}
@@ -1864,31 +1472,37 @@ document.addEventListener('DOMContentLoaded', async function () {
 
 				var current = jQuery(this);
 
-				wpepError = jQuery('<span />').attr('class', 'wpepError').html('Required Field');
+				wpepError = window.wpepCreateFieldError('Please fill in the field');
 
-				if (current.find('input[type="text"]').length > 0) {
+				var textInput = current.find('input[type="text"]:not(.wpep-date-display)').first();
+				if (textInput.length > 0) {
 
-					if (current.find('input[type="text"]').val() == '' || current.find('input[type="text"]').val() == undefined) {
-						if (current.find('input[type="text"] ~ .wpepError').length == 0) {
-							jQuery(wpepError).insertAfter(current.find('input[type="text"]'));
+					if (textInput.val() == '' || textInput.val() == undefined) {
+						textInput.addClass('wpep-field-input-error');
+						if (textInput.siblings('.wpepError').length == 0) {
+							jQuery(wpepError).insertAfter(textInput);
 						}
 						result2 = false;
 					} else {
 						wpepError = '';
+						textInput.removeClass('wpep-field-input-error');
 						current.find('.wpepError').remove();
 						result2 = true;
 					}
 				}
 
 				if (current.find('textarea').length > 0) {
+					var textareaField = current.find('textarea').first();
 
-					if (current.find('textarea').val() == '' || current.find('textarea').val() == undefined) {
-						if (current.find('textarea ~ .wpepError').length == 0) {
-							jQuery(wpepError).insertAfter(current.find('textarea'));
+					if (textareaField.val() == '' || textareaField.val() == undefined) {
+						textareaField.addClass('wpep-field-input-error');
+						if (textareaField.siblings('.wpepError, .wpep-field-inline-error').length == 0) {
+							jQuery(wpepError).insertAfter(textareaField);
 						}
 						result2 = false;
 					} else {
 						wpepError = '';
+						textareaField.removeClass('wpep-field-input-error');
 						current.find('.wpepError').remove();
 						result2 = true;
 					}
@@ -1896,45 +1510,75 @@ document.addEventListener('DOMContentLoaded', async function () {
 				}
 
 				if (current.find('select').length > 0) {
-					if (current.find('select').val() == '' || current.find('select').val() == undefined) {
-						if (current.find('select ~ .wpepError').length == 0) {
-							jQuery(wpepError).insertAfter(current.find('select'));
+					var selectField = current.find('select').first();
+					if (selectField.val() == '' || selectField.val() == undefined) {
+						selectField.addClass('wpep-select-input-error');
+						if (selectField.siblings('.wpepError, .wpep-field-inline-error').length == 0) {
+							jQuery(wpepError).insertAfter(selectField);
 						}
 						result2 = false;
 					} else {
 						wpepError = '';
+						selectField.removeClass('wpep-select-input-error');
 						current.find('.wpepError').remove();
 						result2 = true;
 					}
 				}
 
-				if (current.find('input[type="number"]').length > 0) {
-					current.find('input[type="number"]').each(function () {
+				if (current.find('input[type="number"]:not(.wpep-phone-number)').length > 0) {
+					current.find('input[type="number"]:not(.wpep-phone-number)').each(function () {
 						var numberInput = jQuery(this);
+						if (typeof window.wpepIsExtraNumberField === 'function' && !window.wpepIsExtraNumberField(numberInput)) {
+							return;
+						}
+						var mountAfter = typeof window.wpepGetNumberFieldMount === 'function'
+							? window.wpepGetNumberFieldMount(numberInput)
+							: numberInput;
 						var inputValue = numberInput.val();
 						var minVal = parseInt(numberInput.attr('min'), 10);
 						var maxVal = parseInt(numberInput.attr('max'), 10);
+						mountAfter.next('.wpepError, .wpep-field-inline-error').remove();
 						numberInput.next('.wpepError').remove();
 						jQuery(wpepError).addClass('num_fields_errors' + numberInput.attr('name'));
 						if (isNaN(inputValue) || inputValue === undefined || inputValue === '') {
-							if (current.find('input[type="number"] ~ .wpepError').length === 0) {
-								jQuery(wpepError).insertAfter(numberInput);
+							if (typeof window.wpepApplyNumberFieldErrorState === 'function') {
+								window.wpepApplyNumberFieldErrorState(numberInput, true);
+							} else {
+								numberInput.addClass('wpep-field-input-error');
+							}
+							if (mountAfter.next('.wpepError, .wpep-field-inline-error').length === 0) {
+								jQuery(wpepError).insertAfter(mountAfter);
 							}
 							result2 = false;
 						} else if (inputValue.length < minVal) {
-							if (current.find('input[type="number"] ~ .wpepError').length === 0) {
-								jQuery(wpepError).insertAfter(numberInput);
+							if (typeof window.wpepApplyNumberFieldErrorState === 'function') {
+								window.wpepApplyNumberFieldErrorState(numberInput, true);
+							} else {
+								numberInput.addClass('wpep-field-input-error');
+							}
+							if (mountAfter.next('.wpepError, .wpep-field-inline-error').length === 0) {
+								jQuery(wpepError).insertAfter(mountAfter);
 							}
 							jQuery('.num_fields_errors' + numberInput.attr('name')).text('Minimum value required. Min: ' + minVal);
 							result2 = false;
 						} else if (inputValue.length > maxVal) {
-							if (current.find('input[type="number"] ~ .wpepError').length === 0) {
-								jQuery(wpepError).insertAfter(numberInput);
+							if (typeof window.wpepApplyNumberFieldErrorState === 'function') {
+								window.wpepApplyNumberFieldErrorState(numberInput, true);
+							} else {
+								numberInput.addClass('wpep-field-input-error');
+							}
+							if (mountAfter.next('.wpepError, .wpep-field-inline-error').length === 0) {
+								jQuery(wpepError).insertAfter(mountAfter);
 							}
 							jQuery('.num_fields_errors' + numberInput.attr('name')).text('Maximum value exceeded. Max: ' + maxVal);
 							result2 = false;
 						} else {
 							wpepError = '';
+							if (typeof window.wpepApplyNumberFieldErrorState === 'function') {
+								window.wpepApplyNumberFieldErrorState(numberInput, false);
+							} else {
+								numberInput.removeClass('wpep-field-input-error');
+							}
 							current.find('.wpepError').remove();
 							result2 = true;
 						}
@@ -1943,70 +1587,75 @@ document.addEventListener('DOMContentLoaded', async function () {
 				}
 
 
-				if (current.find('input[type="password"]').length > 0) {
-
-					if (current.find('input[type="password"]').val() == '' || current.find('input[type="password"]').val() == undefined) {
-						if (current.find('input[type="password"] ~ .wpepError').length == 0) {
-							jQuery(wpepError).insertAfter(current.find('input[type="password"]'));
-						}
-						result2 = false;
-						// return false;
-					} else {
+				if (current.find('.wpep-password-input, input[type="password"]').length > 0) {
+					var passwordInput = current.find('.wpep-password-input, input[type="password"]').first();
+					if (typeof window.wpepValidatePasswordField === 'function' && window.wpepValidatePasswordField(passwordInput, current.hasClass('wpep-required'))) {
 						wpepError = '';
-						current.find('.wpepError').remove();
 						result2 = true;
+					} else if (typeof window.wpepValidatePasswordField === 'function') {
+						result2 = false;
 					}
 				}
 
-				if (current.find('input[type="color"]').length > 0) {
-
-					if (current.find('input[type="color"]').val() == '' || current.find('input[type="color"]').val() == undefined) {
-						if (current.find('input[type="color"] ~ .wpepError').length == 0) {
-							jQuery(wpepError).insertAfter(current.find('input[type="color"]'));
-						}
-						result2 = false;
-						// return false;
-					} else {
+				if (current.find('.wpep-color-native, input[type="color"]').length > 0) {
+					var colorInput = current.find('.wpep-color-native, input[type="color"]').first();
+					if (typeof window.wpepValidateColorField === 'function' && window.wpepValidateColorField(colorInput, current.hasClass('wpep-required'))) {
 						wpepError = '';
-						current.find('.wpepError').remove();
 						result2 = true;
+					} else if (typeof window.wpepValidateColorField === 'function') {
+						result2 = false;
 					}
 				}
 
-				if (jQuery('#theForm-' + current_form_id).find('input[type="checkbox"]').length > 0) {
+				if (current.find('input[type="checkbox"]').length > 0 && !current.hasClass('termsCondition')) {
 
-					// for checkbox input we need name because we can select atleast one at a time in group checkbox.
-					var checkboxName = current.find('input[type="checkbox"]').attr('name');
+					var checkboxName = current.find('input[type="checkbox"]').first().attr('name');
+					var checkboxWrapper = current.find('.wpep-checkboxWrapper').first();
 
 					if (checkboxName != undefined) {
 						if (!(jQuery('#theForm-' + current_form_id).find('input[name="' + checkboxName + '"]').is(':checked'))) {
-							if (jQuery('#theForm-' + current_form_id).find('input[name="' + checkboxName + '"] ~ .wpepError').length == 0) {
-								jQuery(wpepError).insertAfter(current.find('input[name="' + checkboxName + '"]'));
+							if (checkboxWrapper.length) {
+								if (checkboxWrapper.children('.wpepError, .wpep-field-inline-error').length === 0) {
+									checkboxWrapper.append(jQuery(wpepError));
+								}
+							} else if (current.find('.wpepError, .wpep-field-inline-error').length === 0) {
+								current.find('input[type="checkbox"]').first().after(jQuery(wpepError));
 							}
 							result2 = false;
-							// return false;
 						} else {
 							wpepError = '';
-							jQuery('#theForm-' + current_form_id).find('input[name="' + checkboxName + '"] ~ .wpepError').remove();
+							if (checkboxWrapper.length) {
+								checkboxWrapper.children('.wpepError, .wpep-field-inline-error').remove();
+							} else {
+								current.find('.wpepError, .wpep-field-inline-error').remove();
+							}
 							result2 = true;
 						}
 					}
 				}
 
-				if (jQuery('#theForm-' + current_form_id).find('input[type="radio"]').length > 0) {
+				if (current.find('input[type="radio"]').length > 0) {
 
-					// for radio input we need name because we can select only one at a time.
-					var radioName = current.find('input[type="radio"]').attr('name');
+					var radioName = current.find('input[type="radio"]').first().attr('name');
+					var radioWrapper = current.find('.wpep-radioWrapper').first();
 
 					if (radioName != undefined) {
 						if (!(jQuery('#theForm-' + current_form_id).find('input[name="' + radioName + '"]').is(':checked'))) {
-							if (jQuery('#theForm-' + current_form_id).find('input[name="' + radioName + '"] ~ .wpepError').length == 0) {
-								jQuery(wpepError).insertAfter(current.find('input[name="' + radioName + '"]'));
+							if (radioWrapper.length) {
+								if (radioWrapper.children('.wpepError, .wpep-field-inline-error').length === 0) {
+									radioWrapper.append(jQuery(wpepError));
+								}
+							} else if (current.find('.wpepError, .wpep-field-inline-error').length === 0) {
+								current.find('input[type="radio"]').first().after(jQuery(wpepError));
 							}
 							result2 = false;
 						} else {
 							wpepError = '';
-							jQuery('#theForm-' + current_form_id).find('input[name="' + radioName + '"] ~ .wpepError').remove();
+							if (radioWrapper.length) {
+								radioWrapper.children('.wpepError, .wpep-field-inline-error').remove();
+							} else {
+								current.find('.wpepError, .wpep-field-inline-error').remove();
+							}
 							result2 = true;
 						}
 					}
@@ -2025,7 +1674,7 @@ document.addEventListener('DOMContentLoaded', async function () {
 						if (wpepEmailField.siblings('.wpepError').length === 0) {
 							jQuery(wpepError).insertAfter(wpepEmailField);
 						}
-						jQuery(wpepEmailField.siblings('.wpepError')).text('Please enter a valid email address.');
+						window.wpepUpdateFieldError(wpepEmailField.siblings('.wpepError'), 'Please enter a valid email address.');
 						emailCheck = false;
 					} else {
 						wpepError = '';
@@ -2035,19 +1684,12 @@ document.addEventListener('DOMContentLoaded', async function () {
 				}
 
 				if (current.find('input[type="date"]').length > 0) {
-
-					if (current.find('input[type="date"]').val() == '' || current.find('input[type="date"]').val() == undefined) {
-
-						if (current.find('input[type="date"] ~ .wpepError').length == 0) {
-							jQuery(wpepError).insertAfter(current.find('input[type="date"]'));
-						}
-						result2 = false;
-
-					} else {
-
+					var dateInput = current.find('input[type="date"]').first();
+					if (typeof window.wpepValidateDateField === 'function' && window.wpepValidateDateField(dateInput, true)) {
 						wpepError = '';
-						current.find('.wpepError').remove();
 						result2 = true;
+					} else {
+						result2 = false;
 					}
 				}
 
@@ -2059,51 +1701,79 @@ document.addEventListener('DOMContentLoaded', async function () {
 					let selectedFiles = fileInput[0] && fileInput[0].files ? fileInput[0].files.length : 0;
 
 					if (isFileRequired && selectedFiles === 0) {
-						if (fileInput.siblings('.wpepError').length === 0) {
-							jQuery(wpepError).insertAfter(fileInput);
-						}
-						jQuery(fileInput.siblings('.wpepError')).text('Required Field');
+						fileInput.closest('.file-upload-wrapper').addClass('has-error');
+						window.wpepSetFileUploadError(fileInput.closest('.file-upload-wrapper'), 'Please fill in the field');
 						result2 = false;
 					}
 
 					if (selectedFiles > 0 && fileVal !== '') {
-						let ext = fileVal.split('.').pop().toLowerCase();
 						let allowedExts = ['jpg', 'jpeg', 'png', 'gif', 'pdf', 'doc'];
-
-						if (!allowedExts.includes(ext)) {
-							if (fileInput.siblings('.wpepError').length === 0) {
-								jQuery(wpepError).insertAfter(fileInput);
+						let hasInvalidFile = false;
+						let hasOversizedFile = false;
+						Array.from(fileInput[0].files).some(function (file) {
+							let ext = file.name.split('.').pop().toLowerCase();
+							if (!allowedExts.includes(ext)) {
+								hasInvalidFile = true;
+								return true;
 							}
-							jQuery(fileInput.siblings('.wpepError')).text('Invalid file type. Allowed: jpg, jpeg, png, gif, pdf, doc.');
-							result2 = false;
-						} else {
-							fileInput.next('.wpepError').remove();
+							if (file.size > 60 * 1024 * 1024) {
+								hasOversizedFile = true;
+								return true;
+							}
+							return false;
+						});
+
+					if (hasInvalidFile || hasOversizedFile) {
+						fileInput.closest('.file-upload-wrapper').addClass('has-error');
+						window.wpepSetFileUploadError(fileInput.closest('.file-upload-wrapper'), hasOversizedFile ? 'File size should not exceed 60 MB.' : 'File type not allowed.');
+						result2 = false;
+					} else {
+						fileInput.closest('.file-upload-wrapper').removeClass('has-error');
+						window.wpepSetFileUploadError(fileInput.closest('.file-upload-wrapper'), '');
 						}
 					}
 				}
 
 				if (current.find('input[type="url"]').length > 0) {
-
-					if (current.find('input[type="url"]').val() == '' || current.find('input[type="url"]').val() == undefined) {
-						if (current.find('input[type="url"] ~ .wpepError').length == 0) {
-							jQuery(wpepError).insertAfter(current.find('input[type="url"]'));
-						}
-						result2 = false;
-					} else {
+					var urlInput = current.find('input[type="url"]');
+					if (typeof window.wpepValidateUrlField === 'function' && window.wpepValidateUrlField(urlInput, true)) {
 						wpepError = '';
-						current.find('.wpepError').remove();
 						result2 = true;
+					} else {
+						result2 = false;
+					}
+				}
+
+				if (current.find('input[type="tel"]').length > 0) {
+					var telInput = current.find('input[type="tel"]').first();
+					if (typeof window.wpepValidateTelField === 'function' && window.wpepValidateTelField(telInput, current.hasClass('wpep-required'))) {
+						wpepError = '';
+						result2 = true;
+					} else if (typeof window.wpepValidateTelField === 'function') {
+						result2 = false;
 					}
 				}
 
 			}
 		);
 
+		// Keep the first submit validation deterministic for required text fields.
+		jQuery("#theForm-" + current_form_id + " .wizard-fieldset.show .fieldMainWrapper div.wpep-required input:not([type=\"file\"]):not([type=\"checkbox\"]):not([type=\"radio\"]):not([type=\"url\"]):not([type=\"date\"]):not([type=\"color\"]):not([type=\"password\"]):not([type=\"number\"]):not([type=\"tel\"]):not(.wpep-date-display):not(.wpep-phone-number):not(.wpep-password-input):not(.wpep-number-input)").each(function () {
+			var requiredInput = jQuery(this);
+			if (jQuery.trim(requiredInput.val() || '') === '') {
+				requiredInput.addClass('wpep-field-input-error');
+				if (requiredInput.siblings('.wpepError').length === 0) {
+					requiredInput.after(window.wpepCreateFieldError('Please fill in the field'));
+				}
+				result2 = false;
+			}
+		});
+
 		var termContainer = jQuery("#theForm-" + current_form_id + " #termsCondition-" + current_form_id).is(':checked');
 
 		if (termContainer == false) {
 			if (jQuery("#theForm-" + current_form_id + " div.termsCondition.wpep-required").find('.wpepError').length == 0) {
-				wpepError = jQuery('<span />').attr('class', 'wpepError').html('Required Field');
+				wpepError = window.wpepCreateFieldError('Please fill in the field');
 				jQuery("#theForm-" + current_form_id + " div.termsCondition.wpep-required").append(jQuery(wpepError));
 			}
 			termCond = false;
@@ -2139,14 +1809,12 @@ document.addEventListener('DOMContentLoaded', async function () {
 			var requiredFileInput = jQuery(this);
 			var hasSelectedFile = this.files && this.files.length > 0;
 			if (!hasSelectedFile) {
-				if (requiredFileInput.siblings('.wpepError').length === 0) {
-					jQuery('<span />').attr('class', 'wpepError').html('Required Field').insertAfter(requiredFileInput);
-				} else {
-					requiredFileInput.siblings('.wpepError').text('Required Field');
-				}
+				requiredFileInput.closest('.file-upload-wrapper').addClass('has-error');
+				window.wpepSetFileUploadError(requiredFileInput.closest('.file-upload-wrapper'), 'Please fill in the field');
 				requiredFileMissing = true;
 			} else {
-				requiredFileInput.siblings('.wpepError').remove();
+				requiredFileInput.closest('.file-upload-wrapper').removeClass('has-error');
+				window.wpepSetFileUploadError(requiredFileInput.closest('.file-upload-wrapper'), '');
 			}
 		});
 		if (requiredFileMissing) {
@@ -2224,16 +1892,20 @@ document.addEventListener('DOMContentLoaded', async function () {
 
 	}
 
-	jQuery("form div.qty").append('<div class="outer-button"><div class="inc btnqty"><i class="fa fa-plus"></i></div><div class="dec btnqty"><i class="fa fa-minus"></i></div></div>');
+	jQuery("form div.qty").each(function () {
+		if (jQuery(this).find('.outer-button').length === 0) {
+			jQuery(this).append('<div class="outer-button"><div class="inc btnqty" role="button" aria-label="Increase">+</div><div class="dec btnqty" role="button" aria-label="Decrease">−</div></div>');
+		}
+	});
 
-	jQuery(".btnqty").click('click', function () {
+	jQuery(document).off('click.wpepQtyBtn').on('click.wpepQtyBtn', '.btnqty', function () {
 
 		var form_id = jQuery(this).parents('form').data('id');
 		var currency = jQuery(this).parents('form').data('currency');
 
 		var $button = jQuery(this);
-		var oldQty = $button.parent().parent().find("input").val();
-		if ($button.html() == '<i class="fa fa-plus"></i>') {
+		var oldQty = $button.closest('.qty, .pQty').find('input').val();
+		if ($button.hasClass('inc')) {
 			var newQty = parseFloat(oldQty) + 1;
 		} else {
 			// Don't allow decrementing less than zero
@@ -2244,17 +1916,10 @@ document.addEventListener('DOMContentLoaded', async function () {
 			}
 		}
 
-		$button.parent().parent().find("input").val(newQty);
+		$button.closest('.qty, .pQty').find('input').val(newQty);
 
 		calculate(form_id, currency);
 
-		if (typeof applePay.destroy === "function") {
-			displayApplePay(payments, form_id, currency, applePay);
-		}
-		if (typeof googlePay.destroy === "function") {
-			googlePay.destroy();
-			displayGooglePay(payments, form_id, currency, googlePay);
-		}
 		if (typeof afterpay.destroy === "undefined") {
 			if (wpep_local_vars.afterpay == 'on') {
 				displayAfterPay(payments, form_id, currency);
@@ -2294,6 +1959,88 @@ document.addEventListener('DOMContentLoaded', async function () {
 		}
 	);
 
+	function wpepHandleCustomOtherAmountInput(inputEl) {
+		var $input = jQuery(inputEl);
+		var form_id = $input.parents('form').data('id');
+		var $form = jQuery('form[data-id="' + form_id + '"]');
+
+		if (!$form.find('.showPayment').hasClass('shcusIn')) {
+			return;
+		}
+
+		window.wpep_other_amount_pending_verification = true;
+
+		var currency = $form.data('currency');
+		var currencyType = $form.data('currency-type');
+		var max = parseFloat($input.attr('max'));
+		var min = parseFloat($input.attr('min'));
+		var val = $input.val();
+		var numVal = parseFloat(val);
+		var $error = $form.find('.valueCheckWpep');
+		var validationMsg = 'Please insert a value between ' + min + ' and ' + max;
+
+		jQuery('#one_unit_cost').val(val);
+		jQuery('#wpep_quantity_' + form_id).val(1);
+
+		if (jQuery(`#theForm-${form_id} input[name="wpep-discount"]`).length > 0) {
+			jQuery(`#theForm-${form_id} input[name="wpep-discount"]`).remove();
+			jQuery(`#wpep-coupons-${form_id}`).children().show();
+		}
+
+		if (jQuery(`#theForm-${form_id} .wpep-alert-coupon`).length > 0) {
+			jQuery(`#theForm-${form_id} .wpep-alert-coupon`).remove();
+		}
+
+		var hasValue = val !== '' && val !== null;
+		var isNumeric = hasValue && !isNaN(numVal);
+		var isValid = isNumeric && numVal >= min && numVal <= max;
+
+		function wpepToggleOtherAmountSubmit(disabled) {
+			$form.find('.wpep-single-form-' + form_id).toggleClass('wpep-disabled', disabled);
+			$form.find('.wpep-wizard-form-' + form_id).toggleClass('wpep-disabled', disabled);
+			$form.find('.wpep-single-form-submit-btn').toggleClass('wpep-disabled', disabled);
+			$form.find('.wpep-wizard-form-submit-btn').toggleClass('wpep-disabled', disabled);
+		}
+
+		function wpepSyncGiftCardAmountDisplay() {
+			var selected_payment_tab = jQuery(`ul.wpep_tabs-${form_id} li.tab-link.current`).data('tab');
+			if (selected_payment_tab == 'giftcard-' + form_id) {
+				jQuery(`#amount_display_${form_id}`).hide();
+				if (jQuery('#giftcard_text_' + form_id).length == 0) {
+					jQuery('.wpep-single-form-' + form_id + ' span').append(`<small id="giftcard_text_${form_id}" class="giftcard_text" style="font-size: 100%;">with Gift Card</small>`);
+				}
+			} else {
+				jQuery('#giftcard_text_' + form_id).remove();
+				jQuery(`#amount_display_${form_id}`).show();
+			}
+		}
+
+		if (isValid) {
+			currency = prepare_display_amount(currencyType, currency, val);
+			$form.find('.display').text(currency);
+			wpepSyncGiftCardAmountDisplay();
+			$form.find('.display').next('input[name="wpep-selected-amount"]').val($input.val()).trigger('change');
+			$error.text('');
+			$input.removeClass('wpep-amount-input-error');
+			window.wpep_other_amount_pending_verification = false;
+			wpepToggleOtherAmountSubmit(false);
+		} else if (hasValue && isNumeric && (numVal < min || numVal > max)) {
+			$error.text(validationMsg);
+			$input.addClass('wpep-amount-input-error');
+			$form.find('.display').next('input[name="wpep-selected-amount"]').val('').trigger('change');
+			window.wpep_other_amount_pending_verification = false;
+			wpepToggleOtherAmountSubmit(true);
+		} else {
+			$error.text('');
+			$input.removeClass('wpep-amount-input-error');
+			$form.find('.display').next('input[name="wpep-selected-amount"]').val('').trigger('change');
+			window.wpep_other_amount_pending_verification = false;
+			wpepToggleOtherAmountSubmit(true);
+		}
+
+		jQuery(`#wpep_coupon_applied_${form_id}`).hide();
+	}
+
 	jQuery('.paynow').click(
 		function () {
 
@@ -2331,7 +2078,9 @@ document.addEventListener('DOMContentLoaded', async function () {
 			// jQuery( 'form[data-id="' + form_id + '"] .wpep-wizard-form-' + current_form_id).removeClass( 'wpep-disabled' );
 
 			jQuery('form[data-id="' + form_id + '"] .showPayment').removeClass('shcusIn');
-			jQuery('form[data-id="' + form_id + '"] .customPayment').text(jQuery(this).val());
+			var $otherAmount = jQuery('form[data-id="' + form_id + '"] .customPayment.otherPayment');
+			$otherAmount.val('').removeClass('wpep-amount-input-error');
+			jQuery('form[data-id="' + form_id + '"] .valueCheckWpep').text('');
 			var selected_payment_tab = jQuery(`ul.wpep_tabs-${form_id} li.tab-link.current`).data('tab');
 
 		}
@@ -2339,96 +2088,15 @@ document.addEventListener('DOMContentLoaded', async function () {
 
 	jQuery('.otherpayment').on('click', function (e) {
 		var form_id = jQuery(this).parents('form').data('id');
-		var min = parseFloat(jQuery('.customPayment').attr('min'));
-		setTimeout(function () {
-			jQuery('input[name="wpep-selected-amount"]').val(min).trigger('change');
-			jQuery('.customPayment.otherPayment').val(min);
-			// jQuery( 'form[data-id="' + form_id + '"] .wpep-single-form-' + current_form_id).removeClass( 'wpep-disabled' );
-			// jQuery( 'form[data-id="' + form_id + '"] .wpep-wizard-form-' + current_form_id).removeClass( 'wpep-disabled' );
-		}, 1500);
+		jQuery('form[data-id="' + form_id + '"] .showPayment').addClass('shcusIn');
+		jQuery('form[data-id="' + form_id + '"] .customPayment.otherPayment').val('').removeClass('wpep-amount-input-error');
+		jQuery('form[data-id="' + form_id + '"] .valueCheckWpep').text('');
+		jQuery('form[data-id="' + form_id + '"] input[name="wpep-selected-amount"]').val('').trigger('change');
 	});
 
-	jQuery('.otherPayment').on(
-		'change',
-		function (e) {
-
-			window.wpep_other_amount_pending_verification = true;
-
-			var form_id      = jQuery( this ).parents( 'form' ).data( 'id' );
-			var currency     = jQuery( this ).parents( 'form' ).data( 'currency' );
-			var currencyType = jQuery( this ).parents( 'form' ).data( 'currency-type' );
-			var max          = parseFloat( jQuery( this ).attr( 'max' ) );
-			var min          = parseFloat( jQuery( this ).attr( 'min' ) );
-			var val          = jQuery( this ).val();
-			jQuery( '#one_unit_cost' ).val( val );
-			jQuery( '#wpep_quantity_' + form_id ).val( 1 );
-
-			if (jQuery(`#theForm-${form_id} input[name="wpep-discount"]`).length > 0) {
-				jQuery(`#theForm-${form_id} input[name="wpep-discount"]`).remove();
-				jQuery(`#wpep-coupons-${form_id}`).children().show();
-			}
-
-			if (jQuery(`#theForm-${form_id} .wpep-alert-coupon`).length > 0) {
-				jQuery(`#theForm-${form_id} .wpep-alert-coupon`).remove();
-			}
-
-			// Amount verify hone tak button disable - user click na kar sake
-			jQuery( 'form[data-id="' + form_id + '"] .wpep-single-form-' + form_id ).addClass( 'wpep-disabled' );
-			jQuery( 'form[data-id="' + form_id + '"] .wpep-wizard-form-' + form_id ).addClass( 'wpep-disabled' );
-			jQuery( 'form[data-id="' + form_id + '"] .wpep-single-form-submit-btn' ).addClass( 'wpep-disabled' );
-			jQuery( 'form[data-id="' + form_id + '"] .wpep-wizard-form-submit-btn' ).addClass( 'wpep-disabled' );
-
-			setTimeout(function() {
-				if (val != '' && val >= min && val <= max) {
-					currency = prepare_display_amount(currencyType, currency, val);
-
-					jQuery(this).val(val);
-					jQuery('form[data-id="' + form_id + '"] .display').text(currency);
-					var selected_payment_tab = jQuery(`ul.wpep_tabs-${form_id} li.tab-link.current`).data('tab');
-					if (selected_payment_tab == 'giftcard-' + form_id) {
-						jQuery(`#amount_display_${form_id}`).hide();
-						if (jQuery('#giftcard_text_' + form_id).length == 0) {
-							jQuery('.wpep-single-form-' + form_id + ' span').append(`<small id="giftcard_text_${form_id}" class="giftcard_text" style="font-size: 100%;">with Gift Card</small>`);
-						}
-					} else {
-						jQuery('#giftcard_text_' + form_id).remove();
-						jQuery(`#amount_display_${form_id}`).show();
-					}
-					jQuery( 'form[data-id="' + form_id + '"] .display' ).next( 'input[name="wpep-selected-amount"]' ).val( jQuery('.otherPayment ').val() ).trigger('change');
-					jQuery( 'span.valueCheckWpep' ).text('');
-					window.wpep_other_amount_pending_verification = false;
-					jQuery( 'form[data-id="' + form_id + '"] .wpep-single-form-' + form_id ).removeClass( 'wpep-disabled' );
-					jQuery( 'form[data-id="' + form_id + '"] .wpep-wizard-form-' + form_id ).removeClass( 'wpep-disabled' );
-					jQuery( 'form[data-id="' + form_id + '"] .wpep-single-form-submit-btn' ).removeClass( 'wpep-disabled' );
-					jQuery( 'form[data-id="' + form_id + '"] .wpep-wizard-form-submit-btn' ).removeClass( 'wpep-disabled' );
-
-				} else {
-
-					currency = prepare_display_amount(currencyType, currency);
-
-					jQuery(this).val('');
-					jQuery('form[data-id="' + form_id + '"] .display').text('');
-					var selected_payment_tab = jQuery(`ul.wpep_tabs-${form_id} li.tab-link.current`).data('tab');
-					if (selected_payment_tab == 'giftcard-' + form_id) {
-						jQuery(`#amount_display_${form_id}`).hide();
-						if (jQuery('#giftcard_text_' + form_id).length == 0) {
-							jQuery('.wpep-single-form-' + form_id + ' span').append(`<small id="giftcard_text_${form_id}" class="giftcard_text" style="font-size: 100%;">with Gift Card</small>`);
-						}
-					} else {
-						jQuery('#giftcard_text_' + form_id).remove();
-						jQuery(`#amount_display_${form_id}`).show();
-					}
-					jQuery( 'form[data-id="' + form_id + '"] .display' ).next( 'input[name="wpep-selected-amount"]' ).val( '' ).trigger('change');
-					window.wpep_other_amount_pending_verification = false;
-					jQuery( 'form[data-id="' + form_id + '"] .wpep-single-form-' + form_id ).addClass( 'wpep-disabled' );
-					jQuery( 'form[data-id="' + form_id + '"] .wpep-wizard-form-' + form_id ).addClass( 'wpep-disabled' );
-					var valueValidationWpEp = 'Please insert value between ' + min + ' - ' + max;
-					jQuery('span.valueCheckWpep').text(valueValidationWpEp);
-				}
-				jQuery(`#wpep_coupon_applied_${form_id}`).hide();
-			}, 400);
-		}
-	);
+	jQuery('.otherPayment').on('input change', function (e) {
+		wpepHandleCustomOtherAmountInput(this);
+	});
 
 	function prepare_display_amount(currencyType, currency, val) {
 
@@ -2465,27 +2133,31 @@ document.addEventListener('DOMContentLoaded', async function () {
 	}
 
 
-	jQuery('.wpep_delete_tabular_product').click(
-		function () {
+	jQuery(document).off('click.wpepDeleteTabular').on('click.wpepDeleteTabular', '.wpep_delete_tabular_product',
+		function (e) {
+			e.preventDefault();
+			e.stopPropagation();
 
 			var form_id = jQuery(this).parents('form').data('id');
 
 			var currency = jQuery(this).parents('form').data('currency');
 
-			jQuery(this).closest('.wpItem').hide();
+			jQuery(this).closest('.wpItem').addClass('wpep-product-removed').hide();
 			calculate(form_id, currency);
 
 		}
 	);
 
-	jQuery('.wpep_delete_tabular_square_product').click(
-		function () {
+	jQuery(document).off('click.wpepDeleteTabularSquare').on('click.wpepDeleteTabularSquare', '.wpep_delete_tabular_square_product',
+		function (e) {
+			e.preventDefault();
+			e.stopPropagation();
 
 			var form_id = jQuery(this).parents('form').data('id');
 
 			var currency = jQuery(this).parents('form').data('currency');
 			var square_product_id = jQuery(this).closest('.wpItem').find('.wpep_square_product_id').val();
-			jQuery(this).closest('.wpItem').hide();
+			jQuery(this).closest('.wpItem').addClass('wpep-product-removed').hide();
 			jQuery('#stock_' + square_product_id).hide();
 			calculate(form_id, currency);
 
@@ -2552,17 +2224,15 @@ jQuery(window).on('load', function () {
 		)
 	}
 
-	if (wpepCouponsEnabled()) {
-
-	jQuery('.wpep_coupon_remove_btn').on('click', function (e) {
-		e.preventDefault();
-		var form_id = jQuery(this).parents('form.wpep_payment_form').data('id');
+	function wpepRemoveAppliedCoupon(element) {
+		var form_id = jQuery(element).parents('form.wpep_payment_form').data('id');
+		var $applyBtn = jQuery(`#wpep-coupons-${form_id} .cp-apply`);
 		var coupon_delete_data = {
 			'action': 'wpep_delete_coupon',
 			'current_form_id': form_id,
 			'wpep_payment_nonce': wpepGetPaymentNonce(form_id),
 			'wp_payment_nonce': wpepGetPaymentNonce(form_id)
-		}
+		};
 		jQuery.post(
 			wpep_local_vars.ajax_url,
 			coupon_delete_data,
@@ -2571,19 +2241,41 @@ jQuery(window).on('load', function () {
 					var gross_amount = jQuery('#theForm-' + form_id).find('#gross_total-' + form_id).val();
 					if (jQuery(`#theForm-${form_id} input[name="wpep-discount"]`).length > 0) {
 						jQuery(`#theForm-${form_id} input[name="wpep-discount"]`).remove();
-						jQuery(`#wpep-coupons-${form_id}`).children().show();
+						jQuery(`#theForm-${form_id} input[name="wpep-coupon-amount"]`).remove();
+						jQuery(`#theForm-${form_id} input[name="wpep-coupon-type"]`).remove();
 					}
-					if (jQuery(`#theForm-${form_id} .wpep-alert-coupon`).length > 0) {
-						jQuery(`#theForm-${form_id} .wpep-alert-coupon`).remove();
-					}
+					jQuery(`#wpep-coupons-${form_id} .wpep-alert-coupon`).remove();
+					jQuery(`#wpep-coupons-${form_id} .wpep-coupon-inline-error`).remove();
 					jQuery(`#theForm-${form_id}`).find('input[name="wpep-selected-amount"]').val(gross_amount).trigger('change');
 
-					jQuery(`#wpep_coupon_applied_${form_id}`).hide();
-					jQuery('input[name="wpep-coupon"]').val('');
+					jQuery(`#wpep-coupons-${form_id} input[name="wpep-coupon"]`).val('').prop('readonly', false).removeClass('wpep-coupon-input-error wpep-coupon-input-invalid wpep-coupon-input-success');
+					$applyBtn.val('Apply').removeClass('wpep_coupon_remove_btn');
 				}
 			});
+	}
 
-	});
+	function wpepReapplyCouponAfterAmountChange() {
+		jQuery('.cp-apply').each(function () {
+			var $btn = jQuery(this);
+			var form_id = $btn.parents('form.wpep_payment_form').data('id');
+			var $couponInput = jQuery(`#wpep-coupons-${form_id} input[name="wpep-coupon"]`);
+			var hadCoupon = $btn.val() === 'Remove' || jQuery(`#theForm-${form_id} input[name="wpep-discount"]`).length > 0;
+			var code = ($couponInput.val() || '').trim();
+
+			if (!hadCoupon || !code) {
+				return;
+			}
+
+			jQuery(`#theForm-${form_id} input[name="wpep-discount"]`).remove();
+			jQuery(`#theForm-${form_id} input[name="wpep-coupon-amount"]`).remove();
+			jQuery(`#theForm-${form_id} input[name="wpep-coupon-type"]`).remove();
+			jQuery(`#wpep-coupons-${form_id} .wpep-alert-coupon`).remove();
+			jQuery(`#wpep-coupons-${form_id} .wpep-coupon-inline-error`).remove();
+			$couponInput.prop('readonly', false).removeClass('wpep-coupon-input-success wpep-coupon-input-error wpep-coupon-input-invalid');
+			$btn.val('Apply').removeClass('wpep_coupon_remove_btn');
+			$btn.trigger('click');
+		});
+	}
 
 	function applyCoupon(element) {
 		if (!wpepCouponsEnabled()) {
@@ -2591,6 +2283,23 @@ jQuery(window).on('load', function () {
 		}
 		var form_id = jQuery(element).parents('form.wpep_payment_form').data('id');
 		var discount = jQuery(`#theForm-${form_id} input[name="wpep-discount"]`).length > 0 ? 'yes' : 'no';
+		var $couponInput = jQuery(element).siblings('input[name="wpep-coupon"]');
+		var couponImgBase = (wpep_local_vars.front_img_url || '') + '/';
+
+		jQuery(`#wpep-coupons-${form_id} .wpep-coupon-inline-error`).remove();
+		jQuery(`#wpep-coupons-${form_id} .failedcoupon`).remove();
+		$couponInput.removeClass('wpep-coupon-input-error wpep-coupon-input-invalid wpep-coupon-input-success');
+
+		if (!$couponInput.val() || !$couponInput.val().trim()) {
+			$couponInput.addClass('wpep-coupon-input-error');
+			jQuery(element).closest('.coupon-field').after(
+				'<div class="wpep-coupon-inline-error">' +
+					'<img class="wpep-coupon-msg-icon" src="' + couponImgBase + 'coupon-field-empty.png" alt="" width="16" height="16" />' +
+					'<span class="wpep-coupon-msg-text">Please fill in the field</span>' +
+				'</div>'
+			);
+			return;
+		}
 
 		var $couponForm = jQuery(`#theForm-${form_id}`);
 		var grossRaw = $couponForm.find(`#gross_total-${form_id}`).val();
@@ -2639,12 +2348,12 @@ jQuery(window).on('load', function () {
 		var data = {
 			'action': 'wpep_apply_coupon',
 			'current_form_id': form_id,
-			'coupon_code': jQuery(element).siblings('input[name="wpep-coupon"]').val(),
-			'total_amount': gross_amount.toFixed(2),
+			'coupon_code': $couponInput.val(),
+			'total_amount': gross_amount,
 			'extra_fee': jQuery(element).parents('form.wpep_payment_form').find('.is_extra_fee').val(),
 			'discounted': discount,
 			'currency': currency,
-			'cp_submit': jQuery(element).val(),
+			'cp_submit': 'Apply',
 			'wpep_payment_nonce': wpepGetPaymentNonce(form_id),
 			'wp_payment_nonce': wpepGetPaymentNonce(form_id)
 		};
@@ -2676,9 +2385,6 @@ jQuery(window).on('load', function () {
 					var subTotalPrice = parseFloat(response.subtotal).toFixed(2);
 					var totalPrice = parseFloat(response.total).toFixed(2);
 
-					jQuery(`#wpep-coupons-${form_id}`).children().hide();
-					jQuery(`#wpep_coupon_applied_${form_id}`).show();
-
 					if (jQuery(`#theForm-${form_id} input[name="wpep-discount"]`).length <= 0) {
 						jQuery(`#theForm-${form_id}`).append(`
 							<input type="hidden" name="wpep-coupon-amount" value="${response.coupons_amount}" />
@@ -2686,11 +2392,17 @@ jQuery(window).on('load', function () {
 							<input type="hidden" name="wpep-discount" value="${discountPrice}" />
 						`);
 
-						jQuery(`#wpep-coupons-${form_id}`).prepend(`
-							<div class="wpep-alert-coupon wpep-alert wpep-alert-success wpep-alert-dismissable">
-								<a href="#" class="wpep-dismiss-coupon wpep-alert-close">×</a>${response.message_success}
-							</div>
-						`);
+						jQuery(`#wpep-coupons-${form_id} .wpep-alert-coupon`).remove();
+						jQuery(element).closest('.coupon-field').after(
+							'<div class="wpep-alert-coupon wpep-alert wpep-alert-success wpep-alert-dismissable wpep-coupon-feedback">' +
+								'<img class="wpep-coupon-msg-icon" src="' + couponImgBase + 'coupon-applied.png" alt="" width="16" height="16" />' +
+								'<span class="wpep-coupon-msg-text">' + response.message_success + '</span>' +
+								'<a href="#" class="wpep-dismiss-coupon wpep-alert-close">×</a>' +
+							'</div>'
+						);
+
+						jQuery(element).val('Remove').addClass('wpep_coupon_remove_btn');
+						$couponInput.prop('readonly', true).addClass('wpep-coupon-input-success');
 
 						let amountText = (wpep_local_vars.currencySymbolType == 'code') ?
 							`${totalPrice} ${response.currency}` :
@@ -2700,21 +2412,27 @@ jQuery(window).on('load', function () {
 						jQuery(`#theForm-${form_id}`).find(`#gross_total-${form_id}`).val(subTotalPrice);
 						jQuery(`#theForm-${form_id}`).find('input[name="wpep-selected-amount"]').val(subTotalPrice).trigger('change');
 					} else {
-						jQuery(`#wpep-coupons-${form_id}`).prepend(`
-							<div class="wpep-alert-coupon wpep-alert wpep-alert-danger wpep-alert-dismissable">
-								<a href="#" class="wpep-dismiss-coupon wpep-alert-close">×</a>Coupon already applied!
-							</div>
-						`);
+						jQuery(`#wpep-coupons-${form_id} .wpep-alert-coupon`).remove();
+						jQuery(element).closest('.coupon-field').after(
+							'<div class="wpep-alert-coupon wpep-alert wpep-alert-danger wpep-alert-dismissable wpep-coupon-feedback">' +
+								'<img class="wpep-coupon-msg-icon" src="' + couponImgBase + 'coupon-not-exist.png" alt="" width="16" height="16" />' +
+								'<span class="wpep-coupon-msg-text">Coupon already applied!</span>' +
+								'<a href="#" class="wpep-dismiss-coupon wpep-alert-close">×</a>' +
+							'</div>'
+						);
 					}
 				}
 
 				if (response.status == 'failed') {
+					$couponInput.addClass('wpep-coupon-input-invalid');
 					if (jQuery(`#wpep-coupons-${form_id} .failedcoupon`).length === 0) {
-						jQuery(`#wpep-coupons-${form_id}`).prepend(`
-							<div class="wpep-alert-coupon wpep-alert wpep-alert-danger wpep-alert-dismissable failedcoupon">
-								<a href="#" class="wpep-dismiss-coupon wpep-alert-close">×</a>${response.message_failed}
-							</div>
-						`);
+						jQuery(element).closest('.coupon-field').after(
+							'<div class="wpep-alert-coupon wpep-alert wpep-alert-danger wpep-alert-dismissable failedcoupon wpep-coupon-feedback wpep-coupon-inline-error">' +
+								'<img class="wpep-coupon-msg-icon" src="' + couponImgBase + 'coupon-not-exist.png" alt="" width="16" height="16" />' +
+								'<span class="wpep-coupon-msg-text">' + response.message_failed + '</span>' +
+								'<a href="#" class="wpep-dismiss-coupon wpep-alert-close">×</a>' +
+							'</div>'
+						);
 					}
 				}	
 			}
@@ -2723,6 +2441,10 @@ jQuery(window).on('load', function () {
 
 	jQuery('.cp-apply').on('click', function (e) {
 		e.preventDefault();
+		if (jQuery(this).val() === 'Remove') {
+			wpepRemoveAppliedCoupon(this);
+			return;
+		}
 		applyCoupon(this);
 	});
 	// payment custom layout of pricing in form settings. 
@@ -2733,7 +2455,7 @@ jQuery(window).on('load', function () {
 			return;
 		}
 		setTimeout(function () {
-			jQuery('.cp-apply').trigger("click");
+			wpepReapplyCouponAfterAmountChange();
 		}, 500);
 	});
 
@@ -2742,7 +2464,7 @@ jQuery(window).on('load', function () {
 	jQuery('.selectedPlan').on('change', function (e) {
 		e.preventDefault();
 		setTimeout(function () {
-			jQuery('.cp-apply').trigger("click");
+			wpepReapplyCouponAfterAmountChange();
 		}, 500);
 	});
 
@@ -2751,16 +2473,18 @@ jQuery(window).on('load', function () {
 	jQuery('.custom-option').on('click', function (e) {
 		e.preventDefault();
 		setTimeout(function () {
-			jQuery('.cp-apply').trigger("click");
+			wpepReapplyCouponAfterAmountChange();
 		}, 500);
 	});
 
 	// This is for coupon remove on beforeunload function.
 	jQuery(window).bind('beforeunload', function () {
-		jQuery('.wpep_coupon_remove_btn').trigger("click");
+		jQuery('.cp-apply').filter(function () {
+			return jQuery(this).val() === 'Remove';
+		}).each(function () {
+			wpepRemoveAppliedCoupon(this);
+		});
 	});
-
-	}
 
 	jQuery(document).on('keypress', '.otherPayment', function (event) {
 		if (event.which === 13) {  // 13 is the keycode for Enter
@@ -2831,6 +2555,13 @@ function wpep_update_amount_with_quantity(current_form_id, value) {
 		return;
 	}
 
+	var currency = $form.data('currency');
+	if (!currency && typeof wpep_local_vars !== 'undefined') {
+		currency = wpep_local_vars.currencySymbolType === 'code'
+			? wpep_local_vars.wpep_square_currency_new
+			: wpep_local_vars.wpep_currency_symbol;
+	}
+
 	var discount = jQuery(`#theForm-${current_form_id} input[name="wpep-discount"]`).length > 0 ? 'yes' : 'no';
 	var data = {
 		'action': 'wpep_apply_coupon',
@@ -2839,8 +2570,8 @@ function wpep_update_amount_with_quantity(current_form_id, value) {
 		'total_amount': new_amount,
 		'extra_fee': $form.find('.is_extra_fee').val(),
 		'discounted': discount,
-		'currency': wpep_local_vars.wpep_square_currency_new,
-		'cp_submit': jQuery('.cp-apply').val(),
+		'currency': currency,
+		'cp_submit': 'Apply',
 		'wpep_payment_nonce': wpepGetPaymentNonce(current_form_id),
 		'wp_payment_nonce': wpepGetPaymentNonce(current_form_id)
 	};
@@ -2999,7 +2730,8 @@ function calculate(form_id, currency) {
 		jQuery('.cost').each(
 			function () {
 
-				item_display = jQuery(this).closest('.wpItem').css('display') == 'none' ? 'no' : 'yes';
+				var $item = jQuery(this).closest('.wpItem');
+				item_display = ( $item.hasClass('wpep-product-removed') || $item.css('display') == 'none' ) ? 'no' : 'yes';
 				if ('yes' == item_display) {
 					subtotalVal += parseFloat(jQuery(this).val());
 
@@ -3055,6 +2787,65 @@ const filterNum = (str) => {
 	return str;
 }
 
+function wpepGetWalletAmountRaw(current_form_id) {
+	var selected = jQuery('input[name="wpep-selected-amount"]').val();
+	if (selected !== undefined && String(selected).trim() !== '') {
+		return String(selected).trim();
+	}
+
+	var radio = jQuery('input[name="radio-name"]:checked');
+	if (radio.length) {
+		return String(radio.val()).trim();
+	}
+
+	var displayAmount = jQuery('#amount_display_' + current_form_id).text();
+	return displayAmount ? String(displayAmount).trim() : '';
+}
+
+function wpepParseWalletAmount(current_form_id) {
+	var parsed = parseFloat(filterNum(wpepGetWalletAmountRaw(current_form_id)));
+	return isNaN(parsed) ? 0 : parsed;
+}
+
+function wpepFormUsesActiveOtherAmountInput(form_id) {
+	var $form = jQuery('form[data-id="' + form_id + '"]');
+	if (!$form.length) {
+		$form = jQuery('form.wpep_payment_form').first();
+	}
+	if (!$form.length) {
+		return false;
+	}
+	return $form.find('input.otherpayment:checked').length > 0;
+}
+
+function wpepGetFormOtherPaymentInput(form_id) {
+	var $form = jQuery('form[data-id="' + form_id + '"]');
+	if (!$form.length) {
+		return jQuery();
+	}
+	return $form.find('.customPayment.otherPayment');
+}
+
+function wpepResetOtherAmountUnlessSelected(form_id) {
+	var $form = jQuery('form[data-id="' + form_id + '"]');
+	if (!$form.length || $form.find('input.otherpayment:checked').length) {
+		return;
+	}
+	$form.find('.showPayment').removeClass('shcusIn');
+	$form.find('.customPayment.otherPayment').val('').removeClass('wpep-amount-input-error');
+	$form.find('.valueCheckWpep').text('');
+}
+window.wpepResetOtherAmountUnlessSelected = wpepResetOtherAmountUnlessSelected;
+
+function wpepIsWalletLayoutAmountType() {
+	var amountType = wpep_local_vars.wpep_square_amount_type;
+	return amountType === 'payment_radio'
+		|| amountType === 'payment_drop'
+		|| amountType === 'payment_custom'
+		|| amountType === 'payment_tabular'
+		|| amountType === 'tabular_layout_for_square';
+}
+
 jQuery(window).on('load', function () {
 
 	if (wpep_local_vars.wpep_square_amount_type === 'payment_custom') {
@@ -3080,6 +2871,7 @@ jQuery(window).on('load', function () {
 				$form.find('#gross_total-' + form_id).val(baseAmount.toFixed(2));
 				$form.find('input[name="wpep-selected-amount"]').val(baseAmount.toFixed(2)).trigger('change');
 			}
+			wpepResetOtherAmountUnlessSelected(form_id);
 		});
 	}
 
@@ -3295,12 +3087,8 @@ function wpep_delete_cof(customer_id, card_on_file, current_form_id, delete_id) 
 }
 
 function afterPaybuildPaymentRequest(payments, current_form_id, currency) {
-
-
-	// var finalamoutn = amount;
-	if (jQuery('input[name="wpep-selected-amount"]').val().trim() != '' && wpep_local_vars.wpep_square_amount_type != 'payment_tabular') {
-		amount = jQuery('input[name="wpep-selected-amount"]').val();
-	} else {
+	var amount = wpepGetWalletAmountRaw(current_form_id);
+	if (amount === '' && wpep_local_vars.wpep_square_amount_type === 'payment_tabular') {
 		amount = jQuery('#amount_display_' + current_form_id).text();
 	}
 
@@ -3316,11 +3104,11 @@ function afterPaybuildPaymentRequest(payments, current_form_id, currency) {
 			}, 1000);
 		})
 	}
-	amount = amount.trim();
-	amount = amount.replace("$", "");
-	var min = parseFloat(jQuery('.otherPayment').attr('min'));
-	if (amount == 0) {
-		amount = min;
+	amount = filterNum(String(amount || '').trim());
+	var $otherAmount = wpepGetFormOtherPaymentInput(current_form_id);
+	var min = parseFloat($otherAmount.attr('min'));
+	if ((amount === '' || parseFloat(amount) === 0) && wpepFormUsesActiveOtherAmountInput(current_form_id)) {
+		amount = String(isNaN(min) ? 0 : min);
 	}
 
 	const req = payments.paymentRequest({
@@ -3376,9 +3164,14 @@ function cashAppbuildPaymentRequest(payments, current_form_id, currency) {
 	amount = amount.split(' ');
 	amount = amount[0];
 	amount = amount.replace("$", "");
-	var min = parseFloat(jQuery('.otherPayment').attr('min'));
-	if (amount == 0) {
-		amount = min;
+	// Square Cash App requires plain decimal (e.g. 3839.00), not locale commas.
+	amount = String(amount).replace(/[^0-9.]/g, '');
+	var parsedAmount = parseFloat(amount);
+	amount = isNaN(parsedAmount) ? '0.00' : parsedAmount.toFixed(2);
+	var $otherAmount = wpepGetFormOtherPaymentInput(current_form_id);
+	var min = parseFloat($otherAmount.attr('min'));
+	if (parseFloat(amount) == 0 && !isNaN(min) && wpepFormUsesActiveOtherAmountInput(current_form_id)) {
+		amount = parseFloat(min).toFixed(2);
 	}
 
 	jQuery('#cashapp-amount').hide();
@@ -3386,7 +3179,7 @@ function cashAppbuildPaymentRequest(payments, current_form_id, currency) {
 		countryCode: 'US',
 		currencyCode: currency,
 		total: {
-			amount: amount.toString(),
+			amount: amount,
 			label: 'Total',
 		},
 	});
@@ -3395,273 +3188,129 @@ function cashAppbuildPaymentRequest(payments, current_form_id, currency) {
 	return paymentRequest;
 }
 
-
-function gpaybuildPaymentRequest(payments, current_form_id, currency, googlePay) {
-
-
-	var req = {};
-	amount = jQuery('#amount_display_' + current_form_id).text();
-	coupon_apply = jQuery('#wpep-coupons-' + current_form_id).length;
-	if (coupon_apply > 0) {
-		jQuery('.cp-apply').click(function () {
-			setTimeout(function () {
-				if (jQuery('input[name="wpep-selected-amount"]').val().trim() != '') {
-					amount = jQuery('input[name="wpep-selected-amount"]').val();
-				} else {
-					amount = jQuery('#amount_display_' + current_form_id).text();
-				}
-			}, 1000);
-		})
-	}
-	amount = amount.trim();
-	amount = amount.split(' ')[0];
-	amount = amount.replace('$', '');
-
-	req[current_form_id] = payments.paymentRequest({
-		countryCode: 'US',
-		currencyCode: currency,
-		total: {
-			amount: amount.replace(/[^0-9\.]/gi, '').toString("#0000\\.0000"),
-			label: 'Total',
-		},
-		requestShippingContact: true,
-	});
-	req[current_form_id].addEventListener('afterpay_shippingaddresschanged', function (_address) {
-		return {
-			shippingOptions: [
-				{
-					amount: '0.00',
-					id: 'shipping-option-1',
-					label: 'Free',
-					taxLineItems: [
-						{
-							amount: '0.00',
-							label: 'Tax'
-						}
-					],
-					total: {
-						amount: amount.replace(/[^0-9\.]/gi, '').toString("#0000\\.0000"),
-						label: 'total',
-					},
-				},
-			],
-		};
-	});
-
-	return req[current_form_id];
-}
-
 async function initializeAfterpay(payments, current_form_id, currency) {
-	var max = parseFloat(jQuery('.otherPayment').attr('max'));
-	var min = parseFloat(jQuery('.otherPayment').attr('min'));
-	var val = jQuery('.otherPayment').val();
+	var $otherAmount = wpepGetFormOtherPaymentInput(current_form_id);
+	var max = parseFloat($otherAmount.attr('max'));
+	var min = parseFloat($otherAmount.attr('min'));
+	var val = parseFloat($otherAmount.val());
+	var parsedAmount = wpepParseWalletAmount(current_form_id);
+
 	if ('code' == wpep_local_vars.currencySymbolType) {
 		currency = wpep_local_vars.wpep_square_currency_new;
 	}
-	var amount = jQuery('#amount_display_' + current_form_id).text();
-	amount = amount.trim();
-	amount = amount.replace("$", "");
 
-	if (val == '') {
-		jQuery('.otherPayment').val(min);
+	if ($otherAmount.val() === '' && wpepFormUsesActiveOtherAmountInput(current_form_id)) {
 		val = min;
 	}
+
 	if (!isNaN(val) && val >= min && val <= max) {
 		const paymentRequest = afterPaybuildPaymentRequest(payments, current_form_id, currency);
 		afterpay = await payments.afterpayClearpay(paymentRequest);
 		await afterpay.attach('#afterpay-button-' + current_form_id);
+		jQuery('#afterpay-amount').hide();
 		return afterpay;
 	}
-	else if (!isNaN(amount) && wpep_local_vars.wpep_square_user_defined_amount != 'on') {
+
+	if (parsedAmount > 0 && wpep_local_vars.wpep_square_user_defined_amount != 'on') {
 		const paymentRequest = afterPaybuildPaymentRequest(payments, current_form_id, currency);
 		afterpay = await payments.afterpayClearpay(paymentRequest);
 
 		setTimeout(function () {
 			afterpay.attach('#afterpay-button-' + current_form_id);
 		}, 2000);
+		jQuery('#afterpay-amount').hide();
 		return afterpay;
 	}
-	else if (!isNaN(amount)
-		&&
-		wpep_local_vars.wpep_square_amount_type == 'payment_radio'
-		|| wpep_local_vars.wpep_square_amount_type == 'payment_drop'
-		|| wpep_local_vars.wpep_square_amount_type == 'payment_custom'
-		|| wpep_local_vars.wpep_square_amount_type == 'payment_tabular'
-		|| wpep_local_vars.wpep_square_amount_type == 'tabular_layout_for_square'
-	) {
+
+	if (wpepIsWalletLayoutAmountType() && (parsedAmount > 0 || jQuery('input[name="radio-name"]:checked').length)) {
 		const paymentRequest = afterPaybuildPaymentRequest(payments, current_form_id, currency);
 		afterpay = await payments.afterpayClearpay(paymentRequest);
 		await afterpay.attach('#afterpay-button-' + current_form_id);
+		jQuery('#afterpay-amount').hide();
 		return afterpay;
 	}
-	else {
-		jQuery('#afterpay-amount').show();
-	}
-}
-async function applepaybuildPaymentRequest(payments, current_form_id, currency, applePay) {
 
-	var req = {};
-	amount = jQuery('#amount_display_' + current_form_id).text();
-	coupon_apply = jQuery('#wpep-coupons-' + current_form_id).length;
-	if (coupon_apply > 0) {
-		jQuery('.cp-apply').click(function () {
-			setTimeout(function () {
-				if (jQuery('input[name="wpep-selected-amount"]').val().trim() != '') {
-					amount = jQuery('input[name="wpep-selected-amount"]').val();
-				} else {
-					amount = jQuery('#amount_display_' + current_form_id).text();
-				}
-			}, 1000);
-		})
-	}
-	amount = amount.trim();
-	amount = amount.split(' ')[0];
-	amount = amount.replace('$', '');
-
-	req[current_form_id] = payments.paymentRequest({
-		countryCode: 'US',
-		currencyCode: currency,
-		total: {
-			amount: amount.replace(/[^0-9\.]/gi, '').toString("#0000\\.0000"),
-			label: 'Total',
-		},
-		requestShippingContact: true,
-	});
-
-
-	return req[current_form_id];
-}
-async function initializeApplepay(payments, current_form_id, currency, applePay) {
-
-	if (applePay == undefined) {
-		var applePay = {};
-	}
-
-	var max = parseFloat(jQuery('.otherPayment').attr('max'));
-	var min = parseFloat(jQuery('.otherPayment').attr('min'));
-	var val = jQuery('.otherPayment').val();
-
-	var amount = jQuery('#amount_display_' + current_form_id).text();
-	amount = amount.trim();
-	amount = amount.split(' ');
-	amount = amount[0];
-	amount = amount.replace(wpep_local_vars.wpep_currency_symbol, "");
-	if (val == '') {
-		jQuery('.otherPayment').val(min);
-		val = min;
-	}
-
-
-	if ((val != '' && val >= min && val <= max) || (!isNaN(amount) && amount >= min && amount <= max) && wpep_local_vars.wpep_square_user_defined_amount == 'on') {
-
-		const paymentRequest = await applepaybuildPaymentRequest(payments, current_form_id, currency, applePay);
-
-		applePay = await payments.applePay(paymentRequest);
-
-		jQuery('#applepay-amount').hide();
-
-		return applePay;
-	} else if (!isNaN(amount) && wpep_local_vars.wpep_square_user_defined_amount != 'on') {
-
-		const paymentRequest = await applepaybuildPaymentRequest(payments, current_form_id, currency, applePay);
-
-		applePay = await payments.applePay(paymentRequest);
-
-		jQuery('#applepay-amount').hide();
-
-		return applePay;
-	} else if (!isNaN(amount) && wpep_local_vars.wpep_square_amount_type == 'payment_radio' || wpep_local_vars.wpep_square_amount_type == 'payment_drop' || wpep_local_vars.wpep_square_amount_type == 'payment_tabular' || wpep_local_vars.wpep_square_amount_type == 'tabular_layout_for_square') {
-
-		const paymentRequest = await applepaybuildPaymentRequest(payments, current_form_id, currency, applePay);
-
-		applePay = await payments.applePay(paymentRequest);
-
-		jQuery('#applepay-amount').hide();
-
-		return applePay;
-	} else {
-		jQuery('#applepay-amount').show();
-
-	}
+	jQuery('#afterpay-amount').show();
 }
 
-async function initializeGooglepay(payments, current_form_id, currency, googlePay) {
-
-	if (googlePay && typeof googlePay.destroy === "function") {
-		await googlePay.destroy();
+function wpepGetCashAppUnavailableMessage(errorMessage) {
+	var base = (typeof wpep_local_vars !== 'undefined' && wpep_local_vars.cashapp_unavailable_message)
+		? wpep_local_vars.cashapp_unavailable_message
+		: 'Cash App Pay is unavailable in your browser or network. Try another payment method or a different connection.';
+	if (errorMessage) {
+		return base + ' ' + errorMessage;
 	}
+	return base;
+}
 
-	var max = parseFloat(jQuery('.otherPayment').attr('max'));
-	var min = parseFloat(jQuery('.otherPayment').attr('min'));
-	var val = jQuery('.otherPayment').val();
-
-	var amount = jQuery('#amount_display_' + current_form_id).text();
-	amount = amount.trim();
-	amount = amount.split(' ');
-	amount = amount[0];
-	amount = amount.replace(wpep_local_vars.wpep_currency_symbol, "");
-
-	if (val == '') {
-		jQuery('.otherPayment').val(min);
-		val = min;
+function wpepCashAppStatusShow(formId, message) {
+	var $box = jQuery('#cashapp-status-' + formId);
+	if (!$box.length) {
+		return;
 	}
+	$box.find('.wpep-cashapp-status-text').text(message);
+	$box.show();
+	jQuery('#cash-app-pay-' + formId).hide();
+}
 
-	var parsedVal = parseFloat(val);
-	var parsedAmount = parseFloat(amount);
+function wpepCashAppStatusHide(formId) {
+	jQuery('#cashapp-status-' + formId).hide();
+	jQuery('#cash-app-pay-' + formId).show();
+}
 
-	if ((parsedVal > 0 && parsedVal >= min && parsedVal <= max) || (!isNaN(parsedAmount) && parsedAmount > 0 && parsedAmount >= min && parsedAmount <= max) && wpep_local_vars.wpep_square_user_defined_amount == 'on') {
-		const paymentRequest = gpaybuildPaymentRequest(payments, current_form_id, currency, googlePay);
+function wpepCashAppHasWidget(formId) {
+	var $mount = jQuery('#cash-app-pay-' + formId);
+	return $mount.find('#cash_app_pay_v1_element').length > 0;
+}
 
-		const gPay = await payments.googlePay(paymentRequest);
+function wpepScheduleCashAppWidgetCheck(formId) {
+	setTimeout(function () {
+		var selectedTab = jQuery('ul.wpep_tabs-' + formId + ' li.tab-link.current').data('tab');
+		if (selectedTab !== 'cashapp-' + formId) {
+			return;
+		}
+		if (!wpepCashAppHasWidget(formId)) {
+			wpepCashAppStatusShow(formId, wpepGetCashAppUnavailableMessage(''));
+		} else {
+			wpepCashAppStatusHide(formId);
+		}
+	}, 1000);
+}
 
-		await gPay.attach('#google-pay-button-' + current_form_id);
-		jQuery('#gpay-amount').hide();
-
-		return gPay;
-	} else if (!isNaN(parsedAmount) && parsedAmount > 0 && wpep_local_vars.wpep_square_user_defined_amount != 'on') {
-		const paymentRequest = gpaybuildPaymentRequest(payments, current_form_id, currency, googlePay);
-		const gPay = await payments.googlePay(paymentRequest);
-		await gPay.attach('#google-pay-button-' + current_form_id);
-		jQuery('#gpay-amount').hide();
-		return gPay;
-	} else if (!isNaN(parsedAmount) && parsedAmount > 0 && (wpep_local_vars.wpep_square_amount_type == 'payment_radio' || wpep_local_vars.wpep_square_amount_type == 'payment_drop' || wpep_local_vars.wpep_square_amount_type == 'payment_tabular' || wpep_local_vars.wpep_square_amount_type == 'tabular_layout_for_square')) {
-		const paymentRequest = gpaybuildPaymentRequest(payments, current_form_id, currency, googlePay);
-		const gPay = await payments.googlePay(paymentRequest);
-		await gPay.attach('#google-pay-button-' + current_form_id);
-		jQuery('#gpay-amount').hide();
-		return gPay;
-	} else {
-		jQuery('#gpay-amount').show();
+async function wpepAttachCashAppPay(payments, current_form_id, currency) {
+	const paymentRequest = cashAppbuildPaymentRequest(payments, current_form_id, currency);
+	try {
+		wpepCashAppStatusHide(current_form_id);
+		const instance = await payments.cashAppPay(paymentRequest, {
+			redirectURL: 'https://my.website/checkout',
+			referenceId: 'my-website-00000001',
+		});
+		await instance.attach('#cash-app-pay-' + current_form_id);
+		wpepScheduleCashAppWidgetCheck(current_form_id);
+		return instance;
+	} catch (e) {
+		wpepCashAppStatusShow(current_form_id, wpepGetCashAppUnavailableMessage(e.message || ''));
+		throw e;
 	}
 }
 
 async function initializeCashApp(payments, current_form_id, currency) {
-	var max = parseFloat(jQuery('.otherPayment').attr('max'));
-	var min = parseFloat(jQuery('.otherPayment').attr('min'));
-	var val = jQuery('.otherPayment').val();
+	var $otherAmount = wpepGetFormOtherPaymentInput(current_form_id);
+	var max = parseFloat($otherAmount.attr('max'));
+	var min = parseFloat($otherAmount.attr('min'));
+	var val = $otherAmount.val();
 
 	var amount = jQuery('#amount_display_' + current_form_id).text();
 	amount = amount.trim();
 	amount = amount.replace(currency + " ", "");
-	if (val == '') {
-		jQuery('.otherPayment').val(min);
+	if (val == '' && wpepFormUsesActiveOtherAmountInput(current_form_id)) {
 		val = min;
 	}
 	if ((val != '' && val >= min && val <= max) || (!isNaN(amount) && amount >= min && amount <= max) && wpep_local_vars.wpep_square_user_defined_amount == 'on') {
-		const paymentRequest = cashAppbuildPaymentRequest(payments, current_form_id, currency);
-		cashAppPay = await payments.cashAppPay(paymentRequest, {
-			redirectURL: 'https://my.website/checkout',
-			referenceId: 'my-website-00000001',
-		});
-		await cashAppPay.attach('#cash-app-pay-' + current_form_id);
+		cashAppPay = await wpepAttachCashAppPay(payments, current_form_id, currency);
 		return cashAppPay;
 	} else if (!isNaN(amount) && wpep_local_vars.wpep_square_user_defined_amount != 'on') {
-		const paymentRequest = cashAppbuildPaymentRequest(payments, current_form_id, currency)
-		cashAppPay = await payments.cashAppPay(paymentRequest, {
-			redirectURL: 'https://my.website/checkout',
-			referenceId: 'my-website-00000001',
-		});
-		await cashAppPay.attach('#cash-app-pay-' + current_form_id);
+		cashAppPay = await wpepAttachCashAppPay(payments, current_form_id, currency);
 		return cashAppPay;
 	} else if (
 		wpep_local_vars.wpep_square_amount_type == 'payment_radio'
@@ -3670,63 +3319,17 @@ async function initializeCashApp(payments, current_form_id, currency) {
 		|| wpep_local_vars.wpep_square_amount_type == 'payment_tabular'
 		|| wpep_local_vars.wpep_square_amount_type == 'tabular_layout_for_square'
 	) {
-		const paymentRequest = cashAppbuildPaymentRequest(payments, current_form_id, currency)
-		cashAppPay = await payments.cashAppPay(paymentRequest, {
-			redirectURL: 'https://my.website/checkout',
-			referenceId: 'my-website-00000001',
-		});
-		await cashAppPay.attach('#cash-app-pay-' + current_form_id);
+		cashAppPay = await wpepAttachCashAppPay(payments, current_form_id, currency);
 		return cashAppPay;
 	} else {
+		wpepCashAppStatusHide(current_form_id);
 		jQuery('#cashapp-amount').show();
 	}
 }
 
-function cleanUpDuplicateGiftCards() {
-	jQuery('#sq-gift-card-coupen .sq-card-wrapper').slice(1).remove();
-}
 
- async function initializeGiftcard(payments, current_form_id, currency) {
-	var max          = parseFloat( jQuery( '.otherPayment' ).attr( 'max' ) );
-	var min          = parseFloat( jQuery( '.otherPayment' ).attr( 'min' ) );
-	var val          = jQuery(  '.otherPayment'  ).val();
 
-	var amount = jQuery('#amount_display_' + current_form_id).text();
-	amount = amount.trim();
-	amount = amount.replace(currency + " ", "");
-	if (val == '') {
-		jQuery('.otherPayment').val(min);
-		val = min;
-	}
-	if ((val != '' && val >= min && val <= max) || (!isNaN(amount) && amount >= min && amount <= max) && wpep_local_vars.wpep_square_user_defined_amount == 'on') {
-		const giftCard = await payments.giftCard();
-		await giftCard.attach('#sq-gift-card-coupen');
-		cleanUpDuplicateGiftCards();
-
-		return giftCard;
-	} else if (!isNaN(amount) && wpep_local_vars.wpep_square_user_defined_amount != 'on') {
-		const giftCard = await payments.giftCard();
-		await giftCard.attach('#sq-gift-card-coupen');
-		cleanUpDuplicateGiftCards();
-
-		return giftCard;
-	} else if (
-		wpep_local_vars.wpep_square_amount_type == 'payment_radio'
-		|| wpep_local_vars.wpep_square_amount_type == 'payment_custom'
-		|| wpep_local_vars.wpep_square_amount_type == 'payment_drop'
-		|| wpep_local_vars.wpep_square_amount_type == 'payment_tabular'
-		|| wpep_local_vars.wpep_square_amount_type == 'tabular_layout_for_square'
-	) {
-		const giftCard = await payments.giftCard();
-		await giftCard.attach('#sq-gift-card-coupen');
-		cleanUpDuplicateGiftCards();
-
-		return giftCard;
-	} else {
-		jQuery('#giftcard-amount').show();
-
-	}
-}
+ 
 
 
 
@@ -3735,117 +3338,10 @@ function cleanUpDuplicateGiftCards() {
 function initializePayments( appId, locationId ) {
 	return window.Square.payments(appId, locationId);
 }
-function destroyGooglePay() {
-	if (jQuery('#google-pay-button').is(':visible')) {
-		googlePay.destroy();
-	}
-}
-
-async function displayApplePay(payments, current_form_id, currency, applePay, app_btn) {
-
-	var amount = jQuery('#amount_display_' + current_form_id).text();
-	amount = amount.trim();
-	amount = amount.replace(currency, "");
-	if (applePay == undefined) {
-		var applePay = {};
-	}
-
-	if (currency !== amount) {
-
-
-		try {
-			/* const divElement = document.getElementById("testing_apple");
-
-			// Convert the applePay object to a string
-			const applePayString = JSON.stringify(applePay, null, 2);
-
-			// Create a text node with the string representation of the applePay object
-			const textNode = document.createTextNode(applePayString);
-
-			// Append the text node to the div element
-			divElement.appendChild(textNode); */
-
-			applePay = await initializeApplepay(payments, current_form_id, currency, applePay[current_form_id]);
-
-
-
-
-		} catch (e) {
-			console.error('Initializing Applepay failed', e);
-		}
-	} else {
-		jQuery('#applePay-' + current_form_id).html('<p>Please define amount from Admin</p>')
-	}
-
-	return applePay;
-
-}
-
-async function displayGooglePay(payments, current_form_id, currency, googlePay) {
-
-	var amount = jQuery('#amount_display_' + current_form_id).text();
-	amount = amount.trim();
-	amount = amount.replace(currency, "");
-	if (googlePay == undefined) {
-		var googlePay = {};
-	}
-	if (currency !== amount) {
-		try {
-			googlePay[current_form_id] = await initializeGooglepay(payments, current_form_id, currency, googlePay[current_form_id]);
-			jQuery('.loader').hide();
-
-
-
-			let timeoutpayId;
-
-			function handleDOMChanges() {
-				clearTimeout(timeoutpayId);
-
-				timeoutpayId = setTimeout(async function () {
-					try {
-						googlePay[current_form_id] = await initializeGooglepay(payments, current_form_id, currency, googlePay[current_form_id]);
-						jQuery('.loader').hide();
-
-					} catch (e) {
-						console.error('Initializing Googlepay failed', e);
-						jQuery('.loader').hide();
-					}
-				}, 1000);
-			}
-
-			// Use Mutation Observer to detect DOM changes
-			const observer = new MutationObserver(handleDOMChanges);
-
-			// Observe changes in the amount display element
-			const amountDisplayElement = document.getElementById('amount_display_' + current_form_id);
-			if (amountDisplayElement) {
-				observer.observe(amountDisplayElement, { subtree: true, childList: true });
-			}
-
-
-
-
-
-		} catch (e) {
-			console.error('Initializing Googlepay failed', e);
-		}
-	} else {
-		jQuery('#google-pay-button-' + current_form_id).html('<p>Please define amount from Admin</p>')
-	}
-
-
-
-	return googlePay[current_form_id];
-
-}
 
 async function displayAfterPay(payments, current_form_id, currency) {
 
-	var amount = jQuery('#amount_display_' + current_form_id).text();
-	amount = amount.trim();
-	amount = amount.replace(currency + " ", "");
-	if (currency !== amount) {
-
+	if (wpepParseWalletAmount(current_form_id) > 0 || wpepIsWalletLayoutAmountType()) {
 		let afterpay;
 		try {
 			jQuery('.loader').show();
@@ -3853,6 +3349,7 @@ async function displayAfterPay(payments, current_form_id, currency) {
 			jQuery('.loader').hide();
 		} catch (e) {
 			console.error('Initializing Afterpay/Clearpay failed', e);
+			jQuery('#afterpay-amount').show();
 		}
 	} else {
 		jQuery('#afterpay-amount').show();
@@ -3912,30 +3409,30 @@ async function displayAfterPay(payments, current_form_id, currency) {
 
 	//Drop Down & Radio clicked event
 	let timeoutChangeId;
-	jQuery('input[name="wpep-selected-amount"]').on('change', function () {
-
-		if (wpep_local_vars.afterpay == 'on') {
-			jQuery('#afterpay-amount').hide();
-			if (jQuery('#afterpay-button-' + current_form_id).html().length > 1) {
-				afterpay.destroy();
-			}
-			clearTimeout(timeoutChangeId);
-			timeoutChangeId = setTimeout(function () {
-
-
-				let afterpay;
-				try {
-					jQuery('.loader').show();
-					afterpay = initializeAfterpay(payments, current_form_id, currency);
-					jQuery('.loader').hide();
-				} catch (e) {
-					console.error('Initializing Afterpay/Clearpay failed', e);
-				}
-
-
-			}, 2500);
+	function wpepReinitializeAfterpayOnAmountChange() {
+		if (wpep_local_vars.afterpay != 'on') {
+			return;
 		}
-	});
+		jQuery('#afterpay-amount').hide();
+		if (afterpay && typeof afterpay.destroy === 'function') {
+			afterpay.destroy();
+		}
+		clearTimeout(timeoutChangeId);
+		timeoutChangeId = setTimeout(function () {
+			let afterpayInstance;
+			try {
+				jQuery('.loader').show();
+				afterpayInstance = initializeAfterpay(payments, current_form_id, currency);
+				afterpay = afterpayInstance;
+				jQuery('.loader').hide();
+			} catch (e) {
+				console.error('Initializing Afterpay/Clearpay failed', e);
+			}
+		}, 2500);
+	}
+
+	jQuery('input[name="wpep-selected-amount"]').on('change', wpepReinitializeAfterpayOnAmountChange);
+	jQuery(document).on('change', 'form.wpep_payment_form input[name="radio-name"]', wpepReinitializeAfterpayOnAmountChange);
 	let timeoutpayId;
 	jQuery('.payamount-' + current_form_id).on('click', function (event) {
 
@@ -4091,13 +3588,20 @@ async function displayCashApp(payments, current_form_id, currency) {
 	if (currency !== amount) {
 		let cashAppPay;
 		try {
+			wpepCashAppStatusHide(current_form_id);
+			jQuery('#cashapp-amount').hide();
 			jQuery('.loader').show();
 			cashAppPay = await initializeCashApp(payments, current_form_id, currency);
 			jQuery('.loader').hide();
 		} catch (e) {
+			jQuery('.loader').hide();
 			console.error('Initializing Cash App Pay failed', e);
+			if (!jQuery('#cashapp-status-' + current_form_id).is(':visible')) {
+				wpepCashAppStatusShow(current_form_id, wpepGetCashAppUnavailableMessage(e.message || ''));
+			}
 		}
 	} else {
+		wpepCashAppStatusHide(current_form_id);
 		jQuery('#cashapp-amount').show();
 	}
 
@@ -4106,253 +3610,13 @@ async function displayCashApp(payments, current_form_id, currency) {
 
 }
 
-async function displayGiftcard(payments, current_form_id, currency) {
-	let giftcard = null;
-	var amount = jQuery('#amount_display_' + current_form_id).text();
-	amount = amount.trim();
-	amount = amount.replace(currency + " ", "");
-	var selected_payment_tab = jQuery(`ul.wpep_tabs-${current_form_id} li.tab-link.current`).data('tab');
-	// if(selected_payment_tab){
-	if (currency !== amount) {
-		try {
-			jQuery('.loader').show();
 
-			giftcard = await initializeGiftcard(payments, current_form_id, currency);
-
-			jQuery('.loader').hide();
-		} catch (e) {
-			console.error('Initializing Giftcard failed', e);
-		}
-	} else {
-		jQuery('#giftcard-amount').show();
-	}
-
-
-	return giftcard;
-	// }
-}
 
 function wpepIsOtrRecurringEnabled(formId) {
 	if (typeof wpep_local_vars === 'undefined' || wpep_local_vars.wpep_square_payment_type !== 'one_time_recurring') {
 		return false;
 	}
 	return jQuery('#customer_recurring_enabled_' + formId).val() === 'true';
-}
-
-function wpepGetOtrSignupFeeAmount(formId) {
-	var signupAmt = 0;
-
-	if (typeof wpep_local_vars !== 'undefined' && wpep_local_vars.wpep_signup_fees_enabled === 'yes') {
-		signupAmt = parseFloat(wpep_local_vars.wpep_signup_fees_amount);
-	}
-
-	if (isNaN(signupAmt) || signupAmt <= 0) {
-		var $cfg = jQuery('.wpep-otr-choice-wrapper[data-form-id="' + formId + '"] .wpep-otr-signup-config');
-		if ($cfg.length) {
-			signupAmt = parseFloat($cfg.attr('data-amount'));
-		}
-	}
-
-	return (isNaN(signupAmt) || signupAmt <= 0) ? 0 : signupAmt;
-}
-
-function wpepGetOtrDonationBaseAmount(formId) {
-	if (typeof wpep_local_vars === 'undefined' || wpep_local_vars.wpep_square_payment_type !== 'one_time_recurring') {
-		return 0;
-	}
-
-	var $form = jQuery('#theForm-' + formId);
-	var signupAmt = wpepGetOtrSignupFeeAmount(formId);
-	var storedBase = parseFloat(filterNum($form.find('#gross_total-' + formId).val()));
-
-	if (isNaN(storedBase)) {
-		storedBase = parseFloat(filterNum($form.find('input[name="gross_total"]').val()));
-	}
-
-	var selected = parseFloat(filterNum($form.find('input[name="wpep-selected-amount"]').val()));
-	var hasSignup = $form.find('input[name="wpep-signup-amount"]').length > 0;
-
-	if (!isNaN(storedBase) && storedBase > 0) {
-		return storedBase;
-	}
-
-	if (!isNaN(selected) && selected > 0) {
-		if (hasSignup && signupAmt > 0 && selected - signupAmt > 0) {
-			return selected - signupAmt;
-		}
-
-		return selected;
-	}
-
-	return 0;
-}
-
-function wpepSetOtrDonationBaseAmount(formId, base) {
-	if (typeof wpep_local_vars === 'undefined' || wpep_local_vars.wpep_square_payment_type !== 'one_time_recurring') {
-		return;
-	}
-
-	if (isNaN(base) || base < 0) {
-		return;
-	}
-
-	var formatted = parseFloat(base).toFixed(2);
-	var $form = jQuery('#theForm-' + formId);
-	var $gross = $form.find('#gross_total-' + formId);
-
-	if (!$gross.length) {
-		$gross = $form.find('input[name="gross_total"]');
-	}
-
-	if ($gross.length) {
-		$gross.val(formatted);
-	}
-}
-
-function wpepGetOtrSignupFeeLabel(formId) {
-	var label = '';
-
-	if (typeof wpep_local_vars !== 'undefined' && wpep_local_vars.wpep_signup_fees_label) {
-		label = String(wpep_local_vars.wpep_signup_fees_label).trim();
-	}
-
-	if (!label) {
-		var $cfg = jQuery('.wpep-otr-choice-wrapper[data-form-id="' + formId + '"] .wpep-otr-signup-config');
-		if ($cfg.length && $cfg.attr('data-label')) {
-			label = String($cfg.attr('data-label')).trim();
-		}
-	}
-
-	return label || 'Signup Fee';
-}
-
-function wpepFormatOtrMoney(amount) {
-	var formatted = parseFloat(amount);
-
-	if (isNaN(formatted)) {
-		formatted = 0;
-	}
-
-	formatted = formatted.toFixed(2);
-
-	if (typeof wpep_local_vars === 'undefined') {
-		return formatted;
-	}
-
-	if (wpep_local_vars.currencySymbolType === 'symbol') {
-		return wpep_local_vars.wpep_currency_symbol + ' ' + formatted;
-	}
-
-	if (wpep_local_vars.currencySymbolType === 'code') {
-		return formatted + ' ' + wpep_local_vars.wpep_square_currency_new;
-	}
-
-	return formatted;
-}
-
-function wpepUpdateOtrSignupPaymentDetails(formId) {
-	if (typeof wpep_local_vars === 'undefined' || wpep_local_vars.wpep_square_payment_type !== 'one_time_recurring') {
-		return;
-	}
-
-	var signupAmt = wpepGetOtrSignupFeeAmount(formId);
-
-	if (signupAmt <= 0) {
-		return;
-	}
-
-	var isRecurring = wpepIsOtrRecurringEnabled(formId);
-	var $form = jQuery('#theForm-' + formId);
-	var $signupOnlyWrapper = $form.find('.wpep-otr-signup-only-details');
-	var $signupLine = $form.find('.wpep-otr-signup-fee-line');
-	var $details = jQuery('#wpep-payment-details-' + formId);
-
-	if (!$details.length) {
-		return;
-	}
-
-	if (isRecurring) {
-		$signupOnlyWrapper.show();
-		$signupLine.show();
-		$signupLine.find('.fee_name').text(wpepGetOtrSignupFeeLabel(formId));
-
-		var extraFees = 0;
-
-		$details.find('li').not('.wpep-fee-subtotal, .wpep-fee-total, .wpep-otr-signup-fee-line, .wpep-fee-discount').each(function () {
-			var feePart = parseFloat(filterNum(jQuery(this).find('.fee_value').text()));
-
-			if (!isNaN(feePart)) {
-				extraFees += feePart;
-			}
-		});
-
-		var base = wpepGetOtrDonationBaseAmount(formId);
-		var total = base + signupAmt + extraFees;
-
-		$details.find('.wpep-fee-subtotal .fee_value').text(wpepFormatOtrMoney(base));
-		$signupLine.find('.fee_value').text(wpepFormatOtrMoney(signupAmt));
-		$details.find('.wpep-fee-total .fee_value').text(wpepFormatOtrMoney(total));
-	} else {
-		$signupOnlyWrapper.hide();
-		$signupLine.hide();
-	}
-}
-
-function wpepSyncOtrSignupFee(formId) {
-	if (typeof wpep_local_vars === 'undefined' || wpep_local_vars.wpep_square_payment_type !== 'one_time_recurring') {
-		return;
-	}
-
-	var signupAmt = wpepGetOtrSignupFeeAmount(formId);
-	var isRecurring = wpepIsOtrRecurringEnabled(formId);
-	var $form = jQuery('#theForm-' + formId);
-
-	if (!$form.length || signupAmt <= 0) {
-		wpepUpdateOtrPaymentSummary(formId);
-		return;
-	}
-
-	var $selected = $form.find('input[name="wpep-selected-amount"]');
-	var $signup = $form.find('input[name="wpep-signup-amount"]');
-	var base = wpepGetOtrDonationBaseAmount(formId);
-
-	if (isRecurring) {
-		if ($signup.length) {
-			$signup.remove();
-		}
-
-		if (base > 0) {
-			wpepSetOtrDonationBaseAmount(formId, base);
-			$selected.val(base.toFixed(2));
-		}
-
-		$form.append(
-			jQuery('<input>', {
-				type: 'hidden',
-				name: 'wpep-signup-amount',
-				value: signupAmt.toFixed(2)
-			})
-		);
-	} else {
-		if ($signup.length) {
-			$signup.remove();
-		}
-
-		if (base > 0) {
-			wpepSetOtrDonationBaseAmount(formId, base);
-			$selected.val(base.toFixed(2));
-		}
-	}
-
-	if ($selected.length && $selected.val() !== '') {
-		$selected.trigger('change');
-		setTimeout(function () {
-			wpepUpdateOtrSignupPaymentDetails(formId);
-		}, 0);
-	} else {
-		wpepUpdateOtrSignupPaymentDetails(formId);
-		wpepUpdateOtrPaymentSummary(formId);
-	}
 }
 
 function wpepUpdateOtrPaymentSummary(formId) {
@@ -4404,8 +3668,6 @@ function wpepUpdateOtrPaymentSummary(formId) {
 	} else {
 		walletTabs.show();
 	}
-
-	wpepUpdateOtrSignupPaymentDetails(formId);
 }
 
 function wpepBindOtrChoiceEvents() {
@@ -4424,7 +3686,7 @@ function wpepBindOtrChoiceEvents() {
 
 	function setRecurringState(isRecurring) {
 		hiddenField.val(isRecurring ? 'true' : 'false');
-		wpepSyncOtrSignupFee(formId);
+		wpepUpdateOtrPaymentSummary(formId);
 	}
 
 	if (displayMode === 'checkbox') {
@@ -4446,7 +3708,7 @@ function wpepBindOtrChoiceEvents() {
 		});
 	}
 
-	wpepSyncOtrSignupFee(formId);
+	wpepUpdateOtrPaymentSummary(formId);
 }
 
 jQuery(document).ready(function () {

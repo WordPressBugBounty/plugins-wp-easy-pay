@@ -8,16 +8,16 @@
  * without coding it yourself or hiring a developer. Skip setting up a complex shopping cart system.
  * Author: WP Easy Pay
  * Author URI: https://wpeasypay.com/
- * Version: 4.5.6
+ * Version: 4.6.0
  * Requires PHP: 8.1
- * Text Domain: wp-easy-pay
+ * Text Domain: wp_easy_pay
  * License: GPLv2 or later
  *
  * Category: Wordpress_Plugin
  *
  * @package  WP_Easy_Pay
  * Author:   Author <contact@apiexperts.io>
- * license:  https://opensource.org/licenses/MIT MIT License
+ * license:  https://www.gnu.org/licenses/gpl-2.0.html GPL-2.0-or-later
  * @link     http://wpeasypay.com/
  */
 
@@ -36,6 +36,113 @@ if ( version_compare( PHP_VERSION, '8.1', '<' ) ) {
 	return;
 }
 
+if ( ! function_exists( 'wpep_free_plugin_activation' ) ) {
+	/**
+	 * Activates Free unless Pro is already loaded or active.
+	 *
+	 * @return void
+	 */
+	function wpep_free_plugin_activation() {
+		if ( ! function_exists( 'is_plugin_active' ) || ! function_exists( 'deactivate_plugins' ) ) {
+			require_once ABSPATH . 'wp-admin/includes/plugin.php';
+		}
+
+		$premium_plugin = 'wp-easy-pay-premium/wp-easy-pay.php';
+		if ( defined( 'WPEP_PRO_LOADED' ) || function_exists( 'wpep_pro_plugin_activation' ) || is_plugin_active( $premium_plugin ) ) {
+			deactivate_plugins( plugin_basename( __FILE__ ), true );
+			set_transient( 'wpep_free_blocked_premium_active', 1, 5 * MINUTE_IN_SECONDS );
+			return;
+		}
+
+		if ( function_exists( 'wpep_create_example_form' ) ) {
+			wpep_create_example_form();
+		}
+		if ( function_exists( 'wpep_set_dashboard_transient_data' ) ) {
+			wpep_set_dashboard_transient_data();
+		}
+	}
+}
+
+if ( ! function_exists( 'wpep_plugin_activation' ) ) {
+	/**
+	 * Backward-compatible activation callback.
+	 *
+	 * @return void
+	 */
+	function wpep_plugin_activation() {
+		wpep_free_plugin_activation();
+	}
+}
+
+if ( ! function_exists( 'wpep_free_block_when_pro_active' ) ) {
+	/**
+	 * Removes Free after WordPress stores the activated plugin.
+	 *
+	 * active_plugins is updated after the activation hook, so a deactivate
+	 * while this file is loading is overwritten unless it runs after that write.
+	 *
+	 * @param string $plugin Plugin basename that was just activated.
+	 * @return void
+	 */
+	function wpep_free_block_when_pro_active( $plugin ) {
+		if ( plugin_basename( __FILE__ ) !== $plugin ) {
+			return;
+		}
+
+		if ( ! function_exists( 'is_plugin_active' ) || ! function_exists( 'deactivate_plugins' ) ) {
+			require_once ABSPATH . 'wp-admin/includes/plugin.php';
+		}
+
+		$premium_plugin = 'wp-easy-pay-premium/wp-easy-pay.php';
+		if ( ! defined( 'WPEP_PRO_LOADED' ) && ! function_exists( 'wpep_pro_plugin_activation' ) && ! is_plugin_active( $premium_plugin ) ) {
+			return;
+		}
+
+		deactivate_plugins( plugin_basename( __FILE__ ), true );
+		set_transient( 'wpep_free_blocked_premium_active', 1, 5 * MINUTE_IN_SECONDS );
+	}
+}
+
+if ( ! function_exists( 'wpep_show_free_blocked_by_premium_notice' ) ) {
+	/**
+	 * Notice when Free cannot run because Pro is already active.
+	 *
+	 * @return void
+	 */
+	function wpep_show_free_blocked_by_premium_notice() {
+		if ( ! get_transient( 'wpep_free_blocked_premium_active' ) ) {
+			return;
+		}
+
+		delete_transient( 'wpep_free_blocked_premium_active' );
+		echo '<div class="notice notice-warning is-dismissible"><p>' . esc_html__( 'WP Easy Pay Pro is already active. The free plugin was not activated to avoid conflicts. Deactivate Pro first if you need to run the free version only.', 'wp_easy_pay' ) . '</p></div>';
+	}
+}
+
+register_activation_hook( __FILE__, 'wpep_create_square_logs_table' );
+register_activation_hook( __FILE__, 'wpep_free_plugin_activation' );
+register_deactivation_hook( __FILE__, 'wpep_plugin_deactivation' );
+add_action( 'admin_notices', 'wpep_show_free_blocked_by_premium_notice' );
+add_action( 'activated_plugin', 'wpep_free_block_when_pro_active', 1 );
+
+if ( ! function_exists( 'is_plugin_active' ) || ! function_exists( 'deactivate_plugins' ) ) {
+	require_once ABSPATH . 'wp-admin/includes/plugin.php';
+}
+
+$wpep_premium_plugin = 'wp-easy-pay-premium/wp-easy-pay.php';
+if (
+	defined( 'WPEP_PRO_LOADED' )
+	|| function_exists( 'wpep_create_payment_forms_post_type' )
+	|| function_exists( 'wpep_is_plugin_admin_screen' )
+	|| is_plugin_active( $wpep_premium_plugin )
+) {
+	deactivate_plugins( plugin_basename( __FILE__ ), true );
+	set_transient( 'wpep_free_blocked_premium_active', 1, 5 * MINUTE_IN_SECONDS );
+	return;
+}
+
+define( 'WPEP_FREE_LOADED', true );
+
 require_once 'square-freemius.php';
 
 if ( ! function_exists( 'get_plugin_data' ) ) {
@@ -52,9 +159,15 @@ $plugin_data = get_file_data(
 		'Plugin URI'  => 'Plugin URI',
 	)
 );
-define( 'WPEP_VERSION', $plugin_data['Version'] );
-define( 'WPEP_ROOT_URL', plugin_dir_url( __FILE__ ) );
-define( 'WPEP_ROOT_PATH', plugin_dir_path( __FILE__ ) );
+if ( ! defined( 'WPEP_VERSION' ) ) {
+	define( 'WPEP_VERSION', $plugin_data['Version'] );
+}
+if ( ! defined( 'WPEP_ROOT_URL' ) ) {
+	define( 'WPEP_ROOT_URL', plugin_dir_url( __FILE__ ) );
+}
+if ( ! defined( 'WPEP_ROOT_PATH' ) ) {
+	define( 'WPEP_ROOT_PATH', plugin_dir_path( __FILE__ ) );
+}
 
 // Start session safely (avoid headers already sent).
 add_action(
@@ -71,42 +184,31 @@ add_action(
 	1
 );
 
-register_activation_hook( __FILE__, 'wpep_create_square_logs_table' );
-register_activation_hook( __FILE__, 'wpep_plugin_activation' );
-register_deactivation_hook( __FILE__, 'wpep_plugin_deactivation' );
-
-/**
- * Activates the WPEP plugin by creating an example form and setting initial dashboard transient data.
- *
- * This function is triggered upon plugin activation to create a default example form for demonstration purposes
- * and to initialize the dashboard transient data for tracking transactions and related metrics.
- */
-function wpep_plugin_activation() {
-	wpep_create_example_form();
-	wpep_set_dashboard_transient_data();
-}
-
 require_once WPEP_ROOT_PATH . 'modules/security/request-validation.php';
 require_once WPEP_ROOT_PATH . 'wpep-setup.php';
 
 /**
  * Handles the data of dashboard..
  */
-function wpep_set_dashboard_transient_data() {
-	if ( ! wp_next_scheduled( 'wpep_fetch_dashboard_data' ) ) {
-		wp_schedule_event( time(), 'twicedaily', 'wpep_fetch_dashboard_data' );
+if ( ! function_exists( 'wpep_set_dashboard_transient_data' ) ) {
+	function wpep_set_dashboard_transient_data() {
+		if ( ! wp_next_scheduled( 'wpep_fetch_dashboard_data' ) ) {
+			wp_schedule_event( time(), 'twicedaily', 'wpep_fetch_dashboard_data' );
+		}
 	}
 }
 
 /**
  * Handles the deactivation of the WPEP plugin.
  */
-function wpep_plugin_deactivation() {
-	$timestamp = wp_next_scheduled( 'wpep_fetch_dashboard_data' );
-	wp_unschedule_event( $timestamp, 'wpep_fetch_dashboard_data' );
-	delete_transient( 'last_processed_report_id' );
-	delete_transient( 'existing_report_ids' );
-	delete_transient( 'dashboard_transient_data' );
+if ( ! function_exists( 'wpep_plugin_deactivation' ) ) {
+	function wpep_plugin_deactivation() {
+		$timestamp = wp_next_scheduled( 'wpep_fetch_dashboard_data' );
+		wp_unschedule_event( $timestamp, 'wpep_fetch_dashboard_data' );
+		delete_transient( 'last_processed_report_id' );
+		delete_transient( 'existing_report_ids' );
+		delete_transient( 'dashboard_transient_data' );
+	}
 }
 
 add_action( 'wpep_fetch_dashboard_data', 'wpep_fetch_dashboard_data_in_transient' );
@@ -120,93 +222,95 @@ add_action( 'wpep_fetch_dashboard_data', 'wpep_fetch_dashboard_data_in_transient
  *
  * @global wpdb $wpdb WordPress database access abstraction object.
  */
-function wpep_fetch_dashboard_data_in_transient() {
-	global $wpdb;
+if ( ! function_exists( 'wpep_fetch_dashboard_data_in_transient' ) ) {
+	function wpep_fetch_dashboard_data_in_transient() {
+		global $wpdb;
 
-	// Retrieve or initialize transient values.
-	$last_processed_report_id = get_transient( 'last_processed_report_id' ) ? get_transient( 'last_processed_report_id' ) : 0;
-	$existing_report_ids      = get_transient( 'existing_report_ids' ) ? get_transient( 'existing_report_ids' ) : array();
+		// Retrieve or initialize transient values.
+		$last_processed_report_id = get_transient( 'last_processed_report_id' ) ? get_transient( 'last_processed_report_id' ) : 0;
+		$existing_report_ids      = get_transient( 'existing_report_ids' ) ? get_transient( 'existing_report_ids' ) : array();
 
-	// Query all relevant report IDs in a single query.
-	$all_reports = $wpdb->get_results(
+		// Query all relevant report IDs in a single query.
+		$all_reports = $wpdb->get_results(
 		$wpdb->prepare(
 			"SELECT ID FROM `{$wpdb->prefix}posts` WHERE post_type IN (%s, %s)",
 			'wpep_reports',
 			'wpep_subscriptions'
 		)
-	);
+			);
 
-	// Extract IDs for processing.
-	$all_report_ids = wp_list_pluck( $all_reports, 'ID' );
-	$new_report_ids = array_filter(
-		$all_report_ids,
-		function ( $id ) use ( $last_processed_report_id ) {
-			return $id > $last_processed_report_id;
+			// Extract IDs for processing.
+			$all_report_ids = wp_list_pluck( $all_reports, 'ID' );
+			$new_report_ids = array_filter(
+			$all_report_ids,
+			function ( $id ) use ( $last_processed_report_id ) {
+				return $id > $last_processed_report_id;
+			}
+			);
+			// Initialize transient data with a helper function.
+			$initialize_transient_data = function () {
+				return array(
+				'total_transactions_count' => 0,
+				'simple_payment_total'     => 0,
+				'donation_payment_total'   => 0,
+				'successful_transactions'  => array(),
+				'total_customers'          => array(),
+				'total_amount'             => 0,
+				);
+			};
+
+		$transient_data = get_transient( 'dashboard_transient_data' );
+		if ( ! $transient_data ) {
+			$transient_data = $initialize_transient_data();
 		}
-	);
-	// Initialize transient data with a helper function.
-	$initialize_transient_data = function () {
-		return array(
-			'total_transactions_count' => 0,
-			'simple_payment_total'     => 0,
-			'donation_payment_total'   => 0,
-			'successful_transactions'  => array(),
-			'total_customers'          => array(),
-			'total_amount'             => 0,
-		);
-	};
 
-	$transient_data = get_transient( 'dashboard_transient_data' );
-	if ( ! $transient_data ) {
-		$transient_data = $initialize_transient_data();
-	}
+		// Reset data if missing report IDs are detected.
+		if ( array_diff( $existing_report_ids, $all_report_ids ) ) {
+			$last_processed_report_id = 0;
+			$new_report_ids           = $all_report_ids;
+			$transient_data           = $initialize_transient_data();
+		}
 
-	// Reset data if missing report IDs are detected.
-	if ( array_diff( $existing_report_ids, $all_report_ids ) ) {
-		$last_processed_report_id = 0;
-		$new_report_ids           = $all_report_ids;
-		$transient_data           = $initialize_transient_data();
-	}
+		if ( ! empty( $new_report_ids ) ) {
+			foreach ( $new_report_ids as $report_id ) {
+				$transaction_type   = get_post_meta( $report_id, 'wpep_transaction_type', true );
+				$transaction_status = get_post_meta( $report_id, 'wpep_transaction_status', true );
+				$email              = get_post_meta( $report_id, 'wpep_email', true );
 
-	if ( ! empty( $new_report_ids ) ) {
-		foreach ( $new_report_ids as $report_id ) {
-			$transaction_type   = get_post_meta( $report_id, 'wpep_transaction_type', true );
-			$transaction_status = get_post_meta( $report_id, 'wpep_transaction_status', true );
-			$email              = get_post_meta( $report_id, 'wpep_email', true );
+				// Add unique customers.
+				if ( ! in_array( $email, $transient_data['total_customers'], true ) ) {
+					$transient_data['total_customers'][] = $email;
+				}
 
-			// Add unique customers.
-			if ( ! in_array( $email, $transient_data['total_customers'], true ) ) {
-				$transient_data['total_customers'][] = $email;
-			}
+				// Track successful transactions.
+				if ( 'COMPLETED' === $transaction_status ) {
+					$transient_data['successful_transactions'][ $report_id ] = $transaction_status; // phpcs:ignore WordPress.Arrays.ArrayKeySpacingRestrictions.NoSpacesAroundArrayKeys
+				}
 
-			// Track successful transactions.
-			if ( 'COMPLETED' === $transaction_status ) {
-				$transient_data['successful_transactions'][ $report_id ] = $transaction_status; // phpcs:ignore WordPress.Arrays.ArrayKeySpacingRestrictions.NoSpacesAroundArrayKeys
-			}
-
-			// Update totals based on transaction type.
-			if ( 'simple' === $transaction_type ) {
-				$transient_data['simple_payment_total'] += (float) get_post_meta( $report_id, 'wpep_square_charge_amount', true );
-			} elseif ( 'donation' === $transaction_type ) {
-				$transient_data['donation_payment_total'] += (float) get_post_meta( $report_id, 'wpep_square_charge_amount', true );
+				// Update totals based on transaction type.
+				if ( 'simple' === $transaction_type ) {
+					$transient_data['simple_payment_total'] += (float) get_post_meta( $report_id, 'wpep_square_charge_amount', true );
+				} elseif ( 'donation' === $transaction_type ) {
+					$transient_data['donation_payment_total'] += (float) get_post_meta( $report_id, 'wpep_square_charge_amount', true );
+				}
 			}
 		}
-	}
 
-	// Update total counts.
-	$transient_data['total_transactions_count']     += count( $new_report_ids );
-	$transient_data['total_customers_count']         = count( $transient_data['total_customers'] );
-	$transient_data['total_successful_transactions'] = count( $transient_data['successful_transactions'] );
-	$transient_data['total_amount']                  = $transient_data['simple_payment_total'] + $transient_data['donation_payment_total'];
+		// Update total counts.
+		$transient_data['total_transactions_count']     += count( $new_report_ids );
+		$transient_data['total_customers_count']         = count( $transient_data['total_customers'] );
+		$transient_data['total_successful_transactions'] = count( $transient_data['successful_transactions'] );
+		$transient_data['total_amount']                  = $transient_data['simple_payment_total'] + $transient_data['donation_payment_total'];
 
-	// Save updated transient data.
-	set_transient( 'dashboard_transient_data', $transient_data, 12 * HOUR_IN_SECONDS );
-	set_transient(
+		// Save updated transient data.
+		set_transient( 'dashboard_transient_data', $transient_data, 12 * HOUR_IN_SECONDS );
+		set_transient(
 		'last_processed_report_id',
 		end( $new_report_ids ) ? end( $new_report_ids ) : $last_processed_report_id,
 		12 * HOUR_IN_SECONDS
-	);
-	set_transient( 'existing_report_ids', $all_report_ids, 12 * HOUR_IN_SECONDS );
+			);
+			set_transient( 'existing_report_ids', $all_report_ids, 12 * HOUR_IN_SECONDS );
+	}
 }
 
 /**
@@ -219,34 +323,36 @@ function wpep_fetch_dashboard_data_in_transient() {
  * @since 1.0.0
  * @return void
  */
-function wpep_create_example_form() {
+if ( ! function_exists( 'wpep_create_example_form' ) ) {
+	function wpep_create_example_form() {
 
-	$post_id = post_exists( 'Example Form' );
+		$post_id = post_exists( 'Example Form' );
 
-	if ( 0 === $post_id ) {
+		if ( 0 === $post_id ) {
 
-		$my_post = array(
+			$my_post = array(
 			'post_title'   => 'Example Form',
 			'post_content' => 'This is to demonstrate how a form is created. Do not forget to connect your Square account in Square connect menu.',
 			'post_status'  => 'publish',
 			'post_type'    => 'wp_easy_pay',
-		);
+			);
 
-		// Insert the post into the database.
-		$post_ID = wp_insert_post( $my_post );
+			// Insert the post into the database.
+			$post_ID = wp_insert_post( $my_post );
 
-		update_post_meta( $post_ID, 'wpep_individual_form_global', 'on' );
-		update_post_meta( $post_ID, 'wpep_square_payment_box_1', '100' );
-		update_post_meta( $post_ID, 'wpep_square_payment_box_2', '200' );
-		update_post_meta( $post_ID, 'wpep_square_payment_box_3', '300' );
-		update_post_meta( $post_ID, 'wpep_square_payment_box_4', '400' );
-		update_post_meta( $post_ID, 'wpep_square_payment_type', 'simple' );
-		update_post_meta( $post_ID, 'wpep_square_amount_type', 'payment_custom' );
-		update_post_meta( $post_ID, 'wpep_form_theme_color', '5d97ff' );
-		update_post_meta( $post_ID, 'wpep_show_shadow', 'on' );
-		update_post_meta( $post_ID, 'wpep_square_form_builder_fields', '[ { "type": "text", "required": true, "label": "First Name", "className": "form-control", "name": "wpep-first-name-field", "subtype": "text", "hideLabel": "yes" }, { "type": "text", "required": true, "label": "Last Name", "className": "form-control", "name": "wpep-last-name-field", "subtype": "text", "hideLabel": "yes" }, { "type": "text", "subtype": "email", "required": true, "label": "Email", "className": "form-control", "name": "wpep-email-field", "hideLabel": "yes" } ]' );
-		update_post_meta( $post_ID, 'wpep_payment_success_msg', 'The example payment form has been submitted successfully' );
+			update_post_meta( $post_ID, 'wpep_individual_form_global', 'on' );
+			update_post_meta( $post_ID, 'wpep_square_payment_box_1', '100' );
+			update_post_meta( $post_ID, 'wpep_square_payment_box_2', '200' );
+			update_post_meta( $post_ID, 'wpep_square_payment_box_3', '300' );
+			update_post_meta( $post_ID, 'wpep_square_payment_box_4', '400' );
+			update_post_meta( $post_ID, 'wpep_square_payment_type', 'simple' );
+			update_post_meta( $post_ID, 'wpep_square_amount_type', 'payment_custom' );
+			update_post_meta( $post_ID, 'wpep_form_theme_color', '5d97ff' );
+			update_post_meta( $post_ID, 'wpep_show_shadow', 'on' );
+			update_post_meta( $post_ID, 'wpep_square_form_builder_fields', '[ { "type": "text", "required": true, "label": "First Name", "className": "form-control", "name": "wpep-first-name-field", "subtype": "text", "hideLabel": "yes" }, { "type": "text", "required": true, "label": "Last Name", "className": "form-control", "name": "wpep-last-name-field", "subtype": "text", "hideLabel": "yes" }, { "type": "text", "subtype": "email", "required": true, "label": "Email", "className": "form-control", "name": "wpep-email-field", "hideLabel": "yes" } ]' );
+			update_post_meta( $post_ID, 'wpep_payment_success_msg', 'The example payment form has been submitted successfully' );
 
+		}
 	}
 }
 // Fix: Check $_POST instead of undefined $post variable
@@ -320,29 +426,46 @@ add_action( 'wp_ajax_wpep_clear_all_logs', 'wpep_clear_all_logs_handler' );
  *
  * @return void
  */
-function wpep_clear_all_logs_handler() {
-	// Verify nonce
-	if ( ! isset( $_POST['nonce'] ) || ! wp_verify_nonce( sanitize_text_field( wp_unslash( $_POST['nonce'] ) ), 'wpep_clear_logs_nonce' ) ) {
-		wp_send_json_error( array( 'message' => 'Security check failed.' ) );
+if ( ! function_exists( 'wpep_clear_all_logs_handler' ) ) {
+	function wpep_clear_all_logs_handler() {
+		// Verify nonce
+		if ( ! isset( $_POST['nonce'] ) || ! wp_verify_nonce( sanitize_text_field( wp_unslash( $_POST['nonce'] ) ), 'wpep_clear_logs_nonce' ) ) {
+			wp_send_json_error( array( 'message' => 'Security check failed.' ) );
+		}
+
+		// Check user capabilities
+		if ( ! current_user_can( 'manage_options' ) ) {
+			wp_send_json_error( array( 'message' => 'You do not have permission to perform this action.' ) );
+		}
+
+		global $wpdb;
+		$table_name = $wpdb->prefix . 'wpep_square_logs';
+
+		// Delete all logs from the table
+		// phpcs:ignore WordPress.DB.PreparedSQL.InterpolatedNotPrepared, WordPress.DB.DirectDatabaseQuery.NoCaching
+		$deleted = $wpdb->query( "DELETE FROM {$table_name}" );
+
+		if ( false !== $deleted ) {
+			wp_send_json_success( array( 'message' => 'All logs deleted successfully.', 'deleted_count' => $deleted ) );
+		} else {
+			wp_send_json_error( array( 'message' => 'Failed to delete logs from database.' ) );
+		}
+	}
+}
+
+if ( ! function_exists( 'wpep_allowed_pricing_redirect_hosts' ) ) {
+	/**
+	 * Allow wp_safe_redirect to the official WP Easy Pay pricing site (Free Upgrade menu).
+	 *
+	 * @param string[] $hosts Allowed redirect hosts.
+	 * @return string[]
+	 */
+	function wpep_allowed_pricing_redirect_hosts( $hosts ) {
+		$hosts[] = 'wpeasypay.com';
+		return $hosts;
 	}
 
-	// Check user capabilities
-	if ( ! current_user_can( 'manage_options' ) ) {
-		wp_send_json_error( array( 'message' => 'You do not have permission to perform this action.' ) );
-	}
-
-	global $wpdb;
-	$table_name = $wpdb->prefix . 'wpep_square_logs';
-
-	// Delete all logs from the table
-	// phpcs:ignore WordPress.DB.PreparedSQL.InterpolatedNotPrepared, WordPress.DB.DirectDatabaseQuery.NoCaching
-	$deleted = $wpdb->query( "DELETE FROM {$table_name}" );
-
-	if ( false !== $deleted ) {
-		wp_send_json_success( array( 'message' => 'All logs deleted successfully.', 'deleted_count' => $deleted ) );
-	} else {
-		wp_send_json_error( array( 'message' => 'Failed to delete logs from database.' ) );
-	}
+	add_filter( 'allowed_redirect_hosts', 'wpep_allowed_pricing_redirect_hosts' );
 }
 
 /**
@@ -353,10 +476,12 @@ function wpep_clear_all_logs_handler() {
  *
  * @return void
  */
-function redirect_to_custom_url() {
-	if ( isset( $_GET['page'] ) && 'get_pro_menu' === sanitize_text_field( wp_unslash( $_GET['page'] ) ) ) { // phpcs:ignore WordPress.Security.NonceVerification.Recommended
-		header( 'Location: https://wpeasypay.com/pricing/?utm_source=plugin&utm_medium=get_pro_menu' );
-		exit;
+if ( ! function_exists( 'redirect_to_custom_url' ) ) {
+	function redirect_to_custom_url() {
+		if ( isset( $_GET['page'] ) && 'get_pro_menu' === sanitize_text_field( wp_unslash( $_GET['page'] ) ) && current_user_can( 'manage_options' ) ) { // phpcs:ignore WordPress.Security.NonceVerification.Recommended
+			wp_safe_redirect( 'https://wpeasypay.com/pricing/' );
+			exit;
+		}
 	}
 }
 
@@ -419,9 +544,11 @@ if ( isset( $request['page'] ) ) {
  *
  * @since 1.0.0
  */
-function wpep_set_refresh_token_cron() {
-	if ( ! wp_next_scheduled( 'wpep_weekly_refresh_tokens' ) ) {
-		wp_schedule_event( time(), 'weekly', 'wpep_weekly_refresh_tokens' );
+if ( ! function_exists( 'wpep_set_refresh_token_cron' ) ) {
+	function wpep_set_refresh_token_cron() {
+		if ( ! wp_next_scheduled( 'wpep_weekly_refresh_tokens' ) ) {
+			wp_schedule_event( time(), 'weekly', 'wpep_weekly_refresh_tokens' );
+		}
 	}
 }
 
@@ -433,8 +560,9 @@ function wpep_set_refresh_token_cron() {
  *
  * @since 3.0.0
  */
-function wpep_include_reports_scripts() {
-	$data = array(
+if ( ! function_exists( 'wpep_include_reports_scripts' ) ) {
+	function wpep_include_reports_scripts() {
+		$data = array(
 		'ajax_url' => admin_url( 'admin-ajax.php' ),
 		'nonce'    => wp_create_nonce( 'wp_global_nonce' ),
 		'back_contexts' => array(
@@ -447,26 +575,48 @@ function wpep_include_reports_scripts() {
 				'label' => '← Back to Subscriptions',
 			),
 		),
-	);
-	wp_enqueue_script(
+		);
+		wp_enqueue_script(
 		'wpep_reports_scripts',
 		WPEP_ROOT_URL . 'assets/backend/js/reports_scripts.js',
-		array(),
-		'3.0.1',
+		array( 'jquery' ),
+		WPEP_VERSION,
 		true
-	);
-	wp_localize_script( 'wpep_reports_scripts', 'wpep_reports_data', $data );
+			);
+			wp_localize_script( 'wpep_reports_scripts', 'wpep_reports_data', $data );
+
+			// Pro upgrade modal (.pro_tag) on transactions list — full form-builder bundle not required.
+			wp_enqueue_script(
+			'wpep_backend_script',
+			WPEP_ROOT_URL . 'assets/backend/js/wpep_backend_scripts.js',
+			array( 'jquery' ),
+			WPEP_VERSION,
+			true
+			);
+			wp_localize_script(
+			'wpep_backend_script',
+			'wpep_hide_elements',
+			array(
+			'ajax_url'          => admin_url( 'admin-ajax.php' ),
+			'hide_publish_meta' => 'true',
+			'wpep_site_url'     => WPEP_ROOT_URL,
+			'nonce'             => wp_create_nonce( 'wp_global_nonce' ),
+			'clear_logs_nonce'  => wp_create_nonce( 'wpep_clear_logs_nonce' ),
+			)
+			);
+	}
 }
 
 /**
  * Create a square log table when plugin register_activation_hook 
  */
-function wpep_create_square_logs_table() {
-	global $wpdb;
-	$wpep_log_table_name  = $wpdb->prefix . 'wpep_square_logs';
-	$wpep_charset_collate = $wpdb->get_charset_collate();
+if ( ! function_exists( 'wpep_create_square_logs_table' ) ) {
+	function wpep_create_square_logs_table() {
+		global $wpdb;
+		$wpep_log_table_name  = $wpdb->prefix . 'wpep_square_logs';
+		$wpep_charset_collate = $wpdb->get_charset_collate();
 
-	$wpep_log_sql = "CREATE TABLE $wpep_log_table_name (
+		$wpep_log_sql = "CREATE TABLE $wpep_log_table_name (
         id bigint(20) unsigned NOT NULL AUTO_INCREMENT,
         mode varchar(50) NOT NULL,
         datetime datetime NOT NULL,
@@ -477,8 +627,9 @@ function wpep_create_square_logs_table() {
         PRIMARY KEY  (id)
     ) $wpep_charset_collate;";
 
-	require_once ABSPATH . 'wp-admin/includes/upgrade.php';
-	dbDelta( $wpep_log_sql );
+		require_once ABSPATH . 'wp-admin/includes/upgrade.php';
+		dbDelta( $wpep_log_sql );
+	}
 }
 
 /**
@@ -488,31 +639,33 @@ function wpep_create_square_logs_table() {
  *
  * @since 1.0.0
  */
-function wpep_include_stylesheets() {
-	wp_enqueue_style(
+if ( ! function_exists( 'wpep_include_stylesheets' ) ) {
+	function wpep_include_stylesheets() {
+		wp_enqueue_style(
 		'wpep_backend_style',
 		WPEP_ROOT_URL . 'assets/backend/css/wpep_backend_styles.css',
 		array(),
-		'1.0.0'
-	);
-	wp_enqueue_style(
-		'google-fonts-poppins',
-		'https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700&display=swap',
-		array(),
-		'1.0'
-	);
-	wp_enqueue_style(
-		'figtree-admin-font',
-		'https://fonts.googleapis.com/css2?family=Figtree:ital,wght@0,300..900;1,300..900&display=swap',
-		array(),
 		WPEP_VERSION
-	);
-	wp_enqueue_style(
-		'wpep_square_logs',
-		WPEP_ROOT_URL . 'assets/backend/css/square-logs.css',
-		array(),
-		'1.0.0'
-	);
+			);
+			wp_enqueue_style(
+			'google-fonts-poppins',
+			'https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700&display=swap',
+			array(),
+			'1.0'
+			);
+			wp_enqueue_style(
+			'figtree-admin-font',
+			'https://fonts.googleapis.com/css2?family=Figtree:ital,wght@0,300..900;1,300..900&display=swap',
+			array(),
+			WPEP_VERSION
+			);
+			wp_enqueue_style(
+			'wpep_square_logs',
+			WPEP_ROOT_URL . 'assets/backend/css/square-logs.css',
+			array(),
+			WPEP_VERSION
+			);
+	}
 }
 
 /**
@@ -524,206 +677,175 @@ function wpep_include_stylesheets() {
  *
  * @return void
  */
-function wpep_include_scripts_easy_pay_type_only() {
+if ( ! function_exists( 'wpep_include_scripts_easy_pay_type_only' ) ) {
+	function wpep_include_scripts_easy_pay_type_only() {
 
-	wp_enqueue_script(
+		wp_enqueue_script(
 		'wpep_form-builder',
 		WPEP_ROOT_URL . 'assets/backend/js/form-builder.min.js',
 		array(),
-		'3.0.0',
+		WPEP_VERSION,
 		true
-	);
-	wp_enqueue_script(
-		'ckeditor',
-		'https://cdn.ckeditor.com/ckeditor5/27.1.0/classic/ckeditor.js',
-		array(),
-		'1.0.0',
-		true
-	);
-	wp_enqueue_script(
-		'wpep_backend_scripts_multiinput',
-		WPEP_ROOT_URL . 'assets/backend/js/wpep_backend_scripts_multiinput.js',
-		array(),
-		'3.0.0',
-		true
-	);
-
-	$current_post_id = get_the_ID();
-	$post_type_name  = $current_post_id ? get_post_type( $current_post_id ) : '';
-	if ( 'wpep_coupons' === $post_type_name ) {
-		wp_enqueue_style(
-			'wpep_multiselect_style',
-			WPEP_ROOT_URL . 'assets/backend/css/wpep_multiselect.css',
-			array(),
-			'3.0.0'
 		);
-		wp_enqueue_style(
-			'wpep_jquery-ui_style',
-			'//code.jquery.com/ui/1.12.1/themes/base/jquery-ui.css',
+			wp_add_inline_script(
+			'wpep_form-builder',
+			'window.wpepFineUploader=window.wpepFineUploader||{js:' . wp_json_encode( WPEP_ROOT_URL . 'assets/backend/vendor/fine-uploader/jquery.fine-uploader.min.js' ) . ',css:' . wp_json_encode( WPEP_ROOT_URL . 'assets/backend/vendor/fine-uploader/fine-uploader-gallery.min.css' ) . '};',
+			'before'
+			);
+			wp_enqueue_script(
+			'ckeditor',
+			WPEP_ROOT_URL . 'assets/backend/vendor/ckeditor/ckeditor.js',
 			array(),
-			'3.0.0'
-		);
-		wp_enqueue_script( 'jquery-ui-datepicker' );
+			'1.0.0',
+			true
+			);
 		wp_enqueue_script(
-			'wpep_multiselect_script',
-			WPEP_ROOT_URL . 'assets/backend/js/wpep_multiselect.min.js',
+			'wpep_backend_scripts_multiinput',
+			WPEP_ROOT_URL . 'assets/backend/js/wpep_backend_scripts_multiinput.js',
 			array(),
-			'3.0.0',
+			WPEP_VERSION,
 			true
 		);
-		wp_enqueue_script(
-			'wpep_backend_coupon_script',
-			WPEP_ROOT_URL . 'assets/backend/js/wpep_backend_coupon_script.js',
-			array(),
-			'3.0.0',
-			true
-		);
-	}
 
-	wp_enqueue_script(
-		'wpep_backend_script',
-		WPEP_ROOT_URL . 'assets/backend/js/wpep_backend_scripts.js',
-		array(),
-		'3.0.0',
-		true
-	);
-	wp_localize_script(
-		'wpep_backend_script',
-		'wpep_hide_elements',
-		array(
+			$current_post_id = get_the_ID();
+			$post_type_name  = $current_post_id ? get_post_type( $current_post_id ) : '';
+		if ( 'wpep_coupons' === $post_type_name ) {
+			wp_enqueue_style(
+				'wpep_multiselect_style',
+				WPEP_ROOT_URL . 'assets/backend/css/wpep_multiselect.css',
+				array(),
+				'3.0.0'
+				);
+				wp_enqueue_style(
+					'wpep_jquery-ui_style',
+					WPEP_ROOT_URL . 'assets/backend/vendor/jquery-ui/jquery-ui.min.css',
+					array(),
+					'3.0.0'
+				);
+				wp_enqueue_script( 'jquery-ui-datepicker' );
+				wp_enqueue_script(
+					'wpep_multiselect_script',
+					WPEP_ROOT_URL . 'assets/backend/js/wpep_multiselect.min.js',
+					array(),
+					WPEP_VERSION,
+					true
+				);
+				wp_enqueue_script(
+					'wpep_backend_coupon_script',
+					WPEP_ROOT_URL . 'assets/backend/js/wpep_backend_coupon_script.js',
+					array(),
+					WPEP_VERSION,
+					true
+				);
+		}
+
+			wp_enqueue_script(
+			'wpep_backend_script',
+			WPEP_ROOT_URL . 'assets/backend/js/wpep_backend_scripts.js',
+			array(),
+			WPEP_VERSION,
+			true
+			);
+			wp_localize_script(
+			'wpep_backend_script',
+			'wpep_hide_elements',
+			array(
 			'ajax_url'          => admin_url( 'admin-ajax.php' ),
 			'hide_publish_meta' => 'true',
 			'wpep_site_url'     => WPEP_ROOT_URL,
 			'nonce'             => wp_create_nonce( 'wp_global_nonce' ),
 			'clear_logs_nonce'  => wp_create_nonce( 'wpep_clear_logs_nonce' ),
-		)
-	);
+			)
+			);
 
-	// Add forms count data if on wp_easy_pay list page
-	global $typenow, $wp_query;
-	$current_post_type = isset( $post_type_name ) ? $post_type_name : '';
-	if ( empty( $current_post_type ) && isset( $typenow ) ) {
-		$current_post_type = $typenow;
-	}
-	if ( empty( $current_post_type ) && isset( $_GET['post_type'] ) ) { // phpcs:ignore WordPress.Security.NonceVerification.Recommended
-		$current_post_type = sanitize_text_field( wp_unslash( $_GET['post_type'] ) ); // phpcs:ignore WordPress.Security.NonceVerification.Recommended
-	}
+			// Add forms count data if on wp_easy_pay list page
+			global $typenow, $wp_query;
+			$current_post_type = isset( $post_type_name ) ? $post_type_name : '';
+		if ( empty( $current_post_type ) && isset( $typenow ) ) {
+			$current_post_type = $typenow;
+		}
+		if ( empty( $current_post_type ) && isset( $_GET['post_type'] ) ) { // phpcs:ignore WordPress.Security.NonceVerification.Recommended
+			$current_post_type = sanitize_text_field( wp_unslash( $_GET['post_type'] ) ); // phpcs:ignore WordPress.Security.NonceVerification.Recommended
+		}
 	
-	if ( 'wp_easy_pay' === $current_post_type ) {
-		// Get total count of all forms from database
-		$total_forms = wp_count_posts( 'wp_easy_pay' );
-		$total_count = 0;
+		if ( 'wp_easy_pay' === $current_post_type ) {
+			// Get total count of all forms from database
+			$total_forms = wp_count_posts( 'wp_easy_pay' );
+			$total_count = 0;
 		
-		// Sum all statuses except auto-draft
-		foreach ( $total_forms as $status => $count ) {
-			// Exclude auto-draft from count
-			if ( 'auto-draft' !== $status ) {
-				$total_count += (int) $count;
+			// Sum all statuses except auto-draft
+			foreach ( $total_forms as $status => $count ) {
+				// Exclude auto-draft from count
+				if ( 'auto-draft' !== $status ) {
+					$total_count += (int) $count;
+				}
 			}
-		}
 		
-		// Get current displayed count from the query
-		$displayed_count = 0;
-		if ( isset( $wp_query ) && isset( $wp_query->found_posts ) && $wp_query->found_posts > 0 ) {
-			$displayed_count = (int) $wp_query->found_posts;
-		} else {
-			// Fallback: use total count if query not available
-			$displayed_count = $total_count;
-		}
+			// Get current displayed count from the query
+			$displayed_count = 0;
+			if ( isset( $wp_query ) && isset( $wp_query->found_posts ) && $wp_query->found_posts > 0 ) {
+				$displayed_count = (int) $wp_query->found_posts;
+			} else {
+				// Fallback: use total count if query not available
+				$displayed_count = $total_count;
+			}
 		
-		wp_localize_script(
+			wp_localize_script(
 			'wpep_backend_script',
 			'wpep_forms_count',
 			array(
-				'displayed_count' => $displayed_count,
-				'total_count'     => $total_count,
+			'displayed_count' => $displayed_count,
+			'total_count'     => $total_count,
 			)
-		);
-	}
+			);
+		}
 
-	if ( ( isset( $post_type_name ) && ( 'wp_easy_pay' === $post_type_name || 'wpep_coupons' === $post_type_name ) ) || ( isset( $_REQUEST['page'] ) && 'wpep-settings' === sanitize_text_field( wp_unslash( $_REQUEST['page'] ) ) ) ) { // phpcs:ignore WordPress.Security.NonceVerification.Recommended
-		add_action( 'admin_footer', 'add_custom_dialog_box' );
-		add_action( 'admin_footer', 'add_custom_delete_box' );
-		add_action( 'admin_footer', 'wpep_confirmation_popup' );
-		add_action( 'admin_footer', 'wpep_draft_popup' );
-	}
-	wp_enqueue_script(
-		'wpep_jscolor_script',
-		WPEP_ROOT_URL . 'assets/backend/js/jscolor.js',
-		array(),
-		'1.0',
-		true
-	);
-	if ( isset( $_GET['page'] ) && 'wpep-dashboard' === sanitize_text_field( wp_unslash( $_GET['page'] ) ) ) { // phpcs:ignore WordPress.Security.NonceVerification.Recommended
+		if ( ( isset( $post_type_name ) && ( 'wp_easy_pay' === $post_type_name || 'wpep_coupons' === $post_type_name ) ) || ( isset( $_REQUEST['page'] ) && 'wpep-settings' === sanitize_text_field( wp_unslash( $_REQUEST['page'] ) ) ) ) { // phpcs:ignore WordPress.Security.NonceVerification.Recommended
+			add_action( 'admin_footer', 'add_custom_dialog_box' );
+			add_action( 'admin_footer', 'add_custom_delete_box' );
+			add_action( 'admin_footer', 'wpep_confirmation_popup' );
+			add_action( 'admin_footer', 'wpep_draft_popup' );
+		}
+			wp_enqueue_script(
+			'wpep_jscolor_script',
+			WPEP_ROOT_URL . 'assets/backend/js/jscolor.js',
+			array(),
+			WPEP_VERSION,
+			true
+			);
+		if ( isset( $_GET['page'] ) && 'wpep-dashboard' === sanitize_text_field( wp_unslash( $_GET['page'] ) ) ) { // phpcs:ignore WordPress.Security.NonceVerification.Recommended
 
-		wp_enqueue_script( 'chart-js', 'https://cdn.jsdelivr.net/npm/chart.js', array(), '1.0.0', true );
-		wp_enqueue_script( 'chartjs-plugin-zoom', 'https://cdn.jsdelivr.net/npm/chartjs-plugin-zoom@1.2.1', array( 'chart-js' ), '1.2.1', true );
+			wp_enqueue_script( 'chart-js', WPEP_ROOT_URL . 'assets/backend/vendor/chartjs/chart.min.js', array(), '1.0.0', true );
+			wp_enqueue_script( 'chartjs-plugin-zoom', WPEP_ROOT_URL . 'assets/backend/vendor/chartjs/chartjs-plugin-zoom.min.js', array( 'chart-js' ), '1.2.1', true );
 
-		wp_enqueue_style( 'daterangepicker-css', 'https://cdn.jsdelivr.net/npm/daterangepicker/daterangepicker.css', array(), '3.1' );
-		wp_enqueue_script( 'daterangepicker-js', 'https://cdn.jsdelivr.net/momentjs/latest/moment.min.js', array( 'jquery' ), '1.0.0', true );
-		wp_enqueue_script( 'daterangepicker', 'https://cdn.jsdelivr.net/npm/daterangepicker/daterangepicker.min.js', array( 'jquery', 'daterangepicker-js' ), '1.0.0', true );
-		wp_enqueue_style( 'jquery-ui', '//code.jquery.com/ui/1.12.1/themes/base/jquery-ui.css', array(), '1.12.1' );
-		// Custom JS.
-		$transient_data = get_transient( 'dashboard_transient_data' );
-		wp_register_script( 'wpep-dashboard-js', WPEP_ROOT_URL . 'assets/backend/js/wpep-dashboard.js', array( 'jquery', 'daterangepicker', 'chart-js', 'chartjs-plugin-zoom' ), '1.0.0', true );
-		wp_localize_script(
+			wp_enqueue_style( 'daterangepicker-css', WPEP_ROOT_URL . 'assets/backend/vendor/daterangepicker/daterangepicker.css', array(), '3.1' );
+			wp_enqueue_script( 'moment' );
+			wp_enqueue_script( 'daterangepicker', WPEP_ROOT_URL . 'assets/backend/vendor/daterangepicker/daterangepicker.min.js', array( 'jquery', 'moment' ), '1.0.0', true );
+			wp_enqueue_style( 'jquery-ui', WPEP_ROOT_URL . 'assets/backend/vendor/jquery-ui/jquery-ui.min.css', array(), '1.12.1' );
+			// Custom JS.
+			$transient_data = get_transient( 'dashboard_transient_data' );
+			wp_register_script( 'wpep-dashboard-js', WPEP_ROOT_URL . 'assets/backend/js/wpep-dashboard.js', array( 'jquery', 'daterangepicker', 'chart-js', 'chartjs-plugin-zoom' ), WPEP_VERSION, true );
+			wp_localize_script(
 			'wpep-dashboard-js',
 			'wpep_dashboard_params',
 			array(
-				'wpep_gross_total' => $transient_data['total_amount'],
+			'wpep_gross_total' => $transient_data['total_amount'],
 			)
-		);
-		wp_enqueue_script( 'wpep-dashboard-js' );
+			);
+			wp_enqueue_script( 'wpep-dashboard-js' );
+		}
 	}
 }
 
-function load_font_awesome_in_admin() {
-	// font-awesome load
-	wp_enqueue_style(
-		'font-awesome-easypay',
-		'https://cdnjs.cloudflare.com/ajax/libs/font-awesome/7.0.0/css/all.min.css',
-		array(),
-		WPEP_VERSION
-	);
-}
-add_action( 'admin_enqueue_scripts', 'load_font_awesome_in_admin' );
-
 /**
- * Loads Figtree font globally in admin.
+ * Whether the current wp-admin screen belongs to WP Easy Pay.
  *
- * Onboarding styles use Figtree, so free build must enqueue it even when
- * wpep_include_stylesheets() is not hooked for the current admin page.
- *
- * @return void
+ * @param string $hook_suffix Current admin screen hook suffix.
+ * @return bool
  */
-function load_figtree_font_in_admin() {
-	wp_enqueue_style(
-		'figtree-admin-font',
-		'https://fonts.googleapis.com/css2?family=Figtree:ital,wght@0,300..900;1,300..900&display=swap',
-		array(),
-		WPEP_VERSION
-	);
-}
-add_action( 'admin_enqueue_scripts', 'load_figtree_font_in_admin' );
-
-// Add this new function for frontend
-function load_figtree_font_in_frontend() {
-	wp_enqueue_style(
-		'figtree-frontend-font',
-		'https://fonts.googleapis.com/css2?family=Figtree:ital,wght@0,300..900;1,300..900&display=swap',
-		array(),
-		WPEP_VERSION
-	);
-}
-add_action( 'wp_enqueue_scripts', 'load_figtree_font_in_frontend' );
-
-/**
- * Adds custom WP EasyPay header to all backend pages
- */
-function wpep_add_custom_header_to_all_pages() {
-	$screen = get_current_screen();
-
-	$wpep_pages = array(
+if ( ! function_exists( 'wpep_is_plugin_admin_screen' ) ) {
+	function wpep_is_plugin_admin_screen( $hook_suffix ) {
+		$needle = array(
 		'wp_easy_pay',
 		'wpep_reports',
 		'wpep_subscriptions',
@@ -735,33 +857,115 @@ function wpep_add_custom_header_to_all_pages() {
 		'wpep-coupon',
 		'wpep-subscription',
 		'square-logs',
-	);
+		);
 
-	$is_wpep_page = false;
-
-	if ( isset( $screen->post_type ) && in_array( $screen->post_type, $wpep_pages, true ) ) {
-		$is_wpep_page = true;
-	}
-
-	if ( isset( $screen->id ) ) {
-		foreach ( $wpep_pages as $page ) {
-			if ( false !== strpos( $screen->id, $page ) ) { // phpcs:ignore WordPress.Security.ValidatedSanitizedInput.MissingUnslash
-				$is_wpep_page = true;
-				break;
+		foreach ( $needle as $slug ) {
+			if ( false !== strpos( (string) $hook_suffix, $slug ) ) {
+				return true;
 			}
 		}
+
+		return false;
 	}
+}
 
-	// Payment form edit screen (body .post-type-wp_easy_pay.post-php).
-	$is_edit_form_screen = ( isset( $screen->base ) && 'post' === $screen->base && isset( $screen->post_type ) && 'wp_easy_pay' === $screen->post_type );
+if ( ! function_exists( 'load_font_awesome_in_admin' ) ) {
+	function load_font_awesome_in_admin( $hook_suffix ) {
+		if ( ! wpep_is_plugin_admin_screen( $hook_suffix ) ) {
+			return;
+		}
 
-	// Onboarding welcome screen.
-	$is_onboarding_screen = ( isset( $screen->id ) && 'toplevel_page_wpep-onboarding' === $screen->id );
+		wp_enqueue_style(
+		'font-awesome-easypay',
+		WPEP_ROOT_URL . 'assets/backend/vendor/font-awesome-7/css/all.min.css',
+		array(),
+		WPEP_VERSION
+		);
+	}
+}
+add_action( 'admin_enqueue_scripts', 'load_font_awesome_in_admin' );
 
-	$wpep_show_back_to_forms = ( $is_edit_form_screen || $is_onboarding_screen );
+/**
+ * Loads Figtree font on WP Easy Pay admin screens.
+ *
+ * @param string $hook_suffix Current admin screen hook suffix.
+ * @return void
+ */
+if ( ! function_exists( 'load_figtree_font_in_admin' ) ) {
+	function load_figtree_font_in_admin( $hook_suffix ) {
+		if ( ! wpep_is_plugin_admin_screen( $hook_suffix ) ) {
+			return;
+		}
 
-	if ( $is_wpep_page ) {
-		?>
+		wp_enqueue_style(
+		'figtree-admin-font',
+		'https://fonts.googleapis.com/css2?family=Figtree:ital,wght@0,300..900;1,300..900&display=swap',
+		array(),
+		WPEP_VERSION
+		);
+	}
+}
+add_action( 'admin_enqueue_scripts', 'load_figtree_font_in_admin' );
+
+// Add this new function for frontend
+if ( ! function_exists( 'load_figtree_font_in_frontend' ) ) {
+	function load_figtree_font_in_frontend() {
+		wp_enqueue_style(
+		'figtree-frontend-font',
+		'https://fonts.googleapis.com/css2?family=Figtree:ital,wght@0,300..900;1,300..900&display=swap',
+		array(),
+		WPEP_VERSION
+		);
+	}
+}
+add_action( 'wp_enqueue_scripts', 'load_figtree_font_in_frontend' );
+
+/**
+ * Adds custom WP EasyPay header to all backend pages
+ */
+if ( ! function_exists( 'wpep_add_custom_header_to_all_pages' ) ) {
+	function wpep_add_custom_header_to_all_pages() {
+		$screen = get_current_screen();
+
+		$wpep_pages = array(
+		'wp_easy_pay',
+		'wpep_reports',
+		'wpep_subscriptions',
+		'wpep_coupons',
+		'wpep-onboarding',
+		'wpep-dashboard',
+		'wpep-settings',
+		'wpep-integrations',
+		'wpep-coupon',
+		'wpep-subscription',
+		'square-logs',
+		);
+
+		$is_wpep_page = false;
+
+		if ( isset( $screen->post_type ) && in_array( $screen->post_type, $wpep_pages, true ) ) {
+			$is_wpep_page = true;
+		}
+
+		if ( isset( $screen->id ) ) {
+			foreach ( $wpep_pages as $page ) {
+				if ( false !== strpos( $screen->id, $page ) ) { // phpcs:ignore WordPress.Security.ValidatedSanitizedInput.MissingUnslash
+					$is_wpep_page = true;
+					break;
+				}
+			}
+		}
+
+		// Payment form edit screen (body .post-type-wp_easy_pay.post-php).
+		$is_edit_form_screen = ( isset( $screen->base ) && 'post' === $screen->base && isset( $screen->post_type ) && 'wp_easy_pay' === $screen->post_type );
+
+		// Onboarding welcome screen.
+		$is_onboarding_screen = ( isset( $screen->id ) && 'toplevel_page_wpep-onboarding' === $screen->id );
+
+		$wpep_show_back_to_forms = ( $is_edit_form_screen || $is_onboarding_screen );
+
+		if ( $is_wpep_page ) {
+			?>
 		<div class="wpep-custom-header">
 			<div class="wpep-header-content">
 				<div class="wpep-logo-section">
@@ -786,7 +990,8 @@ function wpep_add_custom_header_to_all_pages() {
 		<style>
 		/* WP EasyPay Custom Header Styles */
 		.backToFormArrow{
-			width: 15%;
+			width: 14px;
+			height: auto;
 			margin-right: 8px;
 		}
 
@@ -806,15 +1011,19 @@ function wpep_add_custom_header_to_all_pages() {
 		}
 
 		.wpep-logo-section {
-			flex: 1;
+			flex: 0 1 auto;
+			min-width: 0;
 		}
 
 		.wpep-logo {
-			padding: 8px 16px;
+			padding: 8px 10px;
 		}
 
 		.wpep-logo img{
-			width: 15%;
+			display: block;
+			height: 35px;
+			width: auto;
+			max-width: 220px;
 		}
 
 		.wpep-header-actions {
@@ -933,7 +1142,8 @@ function wpep_add_custom_header_to_all_pages() {
 			});
 		});
 		</script>
-		<?php
+			<?php
+		}
 	}
 }
 
@@ -972,8 +1182,10 @@ add_action( 'admin_head', 'wpep_onboarding_strip_admin_notices_keep_header', 999
  *
  * @return void Outputs HTML markup for the "Add Payment Form" UI.
  */
-function wpep_render_add_form_ui() {
-	require_once 'views/backend/form_builder_settings/add-payment-form-custom-fields.php';
+if ( ! function_exists( 'wpep_render_add_form_ui' ) ) {
+	function wpep_render_add_form_ui() {
+		require_once 'views/backend/form_builder_settings/add-payment-form-custom-fields.php';
+	}
 }
 
 /**
@@ -986,8 +1198,9 @@ function wpep_render_add_form_ui() {
  *
  * @return void Outputs HTML markup for the dialog box with embedded SVG icons.
  */
-function add_custom_dialog_box() {
-	?>
+if ( ! function_exists( 'add_custom_dialog_box' ) ) {
+	function add_custom_dialog_box() {
+		?>
 				
 		<div class="modal-overlay allFormsScreen">
 			<div class="modal">
@@ -1028,7 +1241,8 @@ function add_custom_dialog_box() {
 			</div>
 		</div>
 
-	<?php
+		<?php
+	}
 }
 
 /**
@@ -1041,8 +1255,9 @@ function add_custom_dialog_box() {
  *
  * @return void Outputs HTML markup for the delete confirmation popup modal.
  */
-function add_custom_delete_box() {
-	?>
+if ( ! function_exists( 'add_custom_delete_box' ) ) {
+	function add_custom_delete_box() {
+		?>
 			<div id="custom-delete-dialog" class="wpep-modal">
 				<div class="wpep-modal-content deleteConfirmation">
 					<div class="mainModalHeader">
@@ -1066,6 +1281,7 @@ function add_custom_delete_box() {
 				</div>
 			</div>
 			<?php
+	}
 }
 
 /**
@@ -1076,8 +1292,9 @@ function add_custom_delete_box() {
  *
  * @return void Outputs HTML markup for the deletion confirmation popup modal.
  */
-function wpep_confirmation_popup() {
-	?>
+if ( ! function_exists( 'wpep_confirmation_popup' ) ) {
+	function wpep_confirmation_popup() {
+		?>
 		<div id="delete-modal" class="delete-wpep-message">
 			<div class="modal-delete">
 			<div class="warning-logo">
@@ -1089,7 +1306,8 @@ function wpep_confirmation_popup() {
 			<!-- Additional content if needed -->
 			</div>
 		</div>
-	<?php
+		<?php
+	}
 }
 
 /**
@@ -1100,8 +1318,9 @@ function wpep_confirmation_popup() {
  *
  * @return void Outputs HTML markup for the draft success popup modal.
  */
-function wpep_draft_popup() {
-	?>
+if ( ! function_exists( 'wpep_draft_popup' ) ) {
+	function wpep_draft_popup() {
+		?>
 		<div id="draft-modal" class="draft-wpep-message">
 			<div class="modal-draft">
 			<div class="warning-logo">
@@ -1111,12 +1330,23 @@ function wpep_draft_popup() {
 			<!-- Additional content if needed -->
 			</div>
 		</div>
-	<?php
+		<?php
+	}
 }
 
-define( 'WPEP_SQUARE_PLUGIN_NAME', 'WP_EASY_PAY' );
-define( 'WPEP_SQUARE_APP_NAME', 'WP_EASY_PAY_SQUARE_APP' );
-define( 'WPEP_MIDDLE_SERVER_URL', 'https://connect.apiexperts.io' );
-define( 'WPEP_SQUARE_APP_ID', 'sq0idp-k0r5c0MNIBIkTd5pXmV-tg' );
-define( 'WPEP_SQUARE_TEST_APP_ID', 'sandbox-sq0idb-H_7j0M8Q7PoDNmMq_YCHKQ' );
+if ( ! defined( 'WPEP_SQUARE_PLUGIN_NAME' ) ) {
+	define( 'WPEP_SQUARE_PLUGIN_NAME', 'WP_EASY_PAY' );
+}
+if ( ! defined( 'WPEP_SQUARE_APP_NAME' ) ) {
+	define( 'WPEP_SQUARE_APP_NAME', 'WP_EASY_PAY_SQUARE_APP' );
+}
+if ( ! defined( 'WPEP_MIDDLE_SERVER_URL' ) ) {
+	define( 'WPEP_MIDDLE_SERVER_URL', 'https://connect.apiexperts.io' );
+}
+if ( ! defined( 'WPEP_SQUARE_APP_ID' ) ) {
+	define( 'WPEP_SQUARE_APP_ID', 'sq0idp-k0r5c0MNIBIkTd5pXmV-tg' );
+}
+if ( ! defined( 'WPEP_SQUARE_TEST_APP_ID' ) ) {
+	define( 'WPEP_SQUARE_TEST_APP_ID', 'sandbox-sq0idb-H_7j0M8Q7PoDNmMq_YCHKQ' );
+}
 session_write_close();

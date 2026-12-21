@@ -9,6 +9,11 @@
  * @package WP_Easy_Pay
  */
 
+
+if ( ! defined( 'ABSPATH' ) ) {
+	exit;
+}
+
 $enable_quantity      = get_post_meta( $wpep_current_form_id, 'enableQuantity', true );
 $want_redirection     = ! empty( get_post_meta( $wpep_current_form_id, 'wantRedirection', true ) ) ? get_post_meta( $wpep_current_form_id, 'wantRedirection', true ) : 'No';
 $redirection_delay    = ! empty( get_post_meta( $wpep_current_form_id, 'redirectionDelay', true ) ) ? get_post_meta( $wpep_current_form_id, 'redirectionDelay', true ) : 5;
@@ -49,21 +54,7 @@ $currency_symbol_type = ! empty( get_post_meta( $wpep_current_form_id, 'currency
 
 			} else {
 
-				$type_custom = $value->type;
-				$if_required = ( isset( $value->required ) ) ? " <span class='fieldReq'>*</span>" : '';
-
-				if ( isset( $value->subtype ) ) {
-					$type_custom = $value->subtype;
-				}
-				$class_name = 'className';
-				$hide_label = 'hideLabel';
-				echo "<div class='" . esc_attr( $type_custom ) . '-field form-group ' . ( isset( $value->required ) ? 'wpep-required' : '' ) . "'>";
-				echo "<label class='wizard-form-text-label' data-label-show='" . esc_attr( $value->$hide_label ) . "'> " . esc_html( ( isset( $value->label ) ) ? $value->label : '' ) . wp_kses( $if_required, array( 'span' => array( 'class' => array() ) ) ) . ' </label>';
-				echo "<input type='" . esc_attr( $type_custom ) . "' onwheel='this.blur()' maxlength='" . esc_attr( isset( $value->maxlength ) ? $value->maxlength : '' ) . "' min='" . esc_attr( isset( $value->min ) ? $value->min : '' ) . "' max='" . esc_attr( isset( $value->max ) ? $value->max : '' ) . "' step='" . esc_attr( isset( $value->step ) ? $value->step : '' ) . "' class='" . esc_attr( ( isset( $value->$class_name ) ) ? $value->$class_name : '' ) . "' data-label='" . esc_attr( ( isset( $value->label ) ) ? $value->label : '' ) . "' name='" . esc_attr( $value->name ) . "' required='" . esc_attr( ( isset( $value->required ) ) ? 'true' : 'false' ) . "' />";
-				if ( isset( $value->description ) && '' !== $value->description ) {
-					echo "<span class='wpep-help-text'>" . esc_html( $value->description ) . '</span>';
-				}
-				echo '</div>';
+				wpep_print_input_field( $value );
 
 			}
 		}
@@ -74,7 +65,7 @@ $currency_symbol_type = ! empty( get_post_meta( $wpep_current_form_id, 'currency
 			$pay_button_label = $wpep_btn_label;
 		} else {
 
-			$pay_button_label = 'Pay';
+			$pay_button_label = 'Pay Now';
 		}
 		?>
 
@@ -89,16 +80,6 @@ $currency_symbol_type = ! empty( get_post_meta( $wpep_current_form_id, 'currency
 </fieldset>
 
 <fieldset class="wizard-fieldset">
-	<div class="s_ft noMulti">
-	<?php
-	if ( 'payment_tabular' !== $wpep_amount_layout_type ) {
-
-		echo '<h2>Payment</h2>';
-
-	}
-	?>
-	</div>
-
 	<h5 class="noSingle">Payment Information</h5>
 
 	<?php
@@ -148,39 +129,7 @@ $currency_symbol_type = ! empty( get_post_meta( $wpep_current_form_id, 'currency
 		}
 	}
 
-	if ( wepp_fs()->is__premium_only() ) {
-		if ( 'payment_drop' === $wpep_amount_layout_type ) {
-			require WPEP_ROOT_PATH . 'views/frontend/amount_layouts/amount-in-dropdown.php';
-			if ( 'symbol' === $currency_symbol_type ) {
-				$show_default_amount = $square_currency . $wpep_dropdown_amounts[ $price_selected - 1 ]['amount'];
-			} elseif ( 'code' === $currency_symbol_type ) {
-				$show_default_amount = $wpep_dropdown_amounts[ $price_selected - 1 ]['amount'] . ' ' . $square_currency;
-			} else {
-				$show_default_amount = $wpep_dropdown_amounts[ $price_selected - 1 ]['amount'];
-			}
-		}
-
-		if ( 'payment_radio' === $wpep_amount_layout_type ) {
-			require WPEP_ROOT_PATH . 'views/frontend/amount_layouts/amount-in-radio.php';
-
-			if ( 'symbol' === $currency_symbol_type ) {
-				$show_default_amount = $square_currency . $wpep_radio_amounts[ $price_selected - 1 ]['amount'];
-			} elseif ( 'code' === $currency_symbol_type ) {
-				$show_default_amount = $wpep_radio_amounts[ $price_selected - 1 ]['amount'] . ' ' . $square_currency;
-			} else {
-				$show_default_amount = $wpep_radio_amounts[ $price_selected - 1 ]['amount'];
-			}
-		}
-
-		if ( 'payment_tabular' === $wpep_amount_layout_type ) {
-			require WPEP_ROOT_PATH . 'views/frontend/amount_layouts/amount-in-tabular.php';
-		}
-		if ( wepp_fs()->is__premium_only() ) {
-			if ( 'tabular_layout_for_square' === $wpep_amount_layout_type ) {
-				require WPEP_ROOT_PATH . 'views/frontend/amount_layouts/amount-in-square-tabular.php';
-			}
-		}
-	}
+	
 
 	if ( 'on' === $enable_quantity && 'payment_custom' !== $wpep_amount_layout_type && 'payment_tabular' !== $wpep_amount_layout_type ) {
 		?>
@@ -193,7 +142,6 @@ $currency_symbol_type = ! empty( get_post_meta( $wpep_current_form_id, 'currency
 				<div class="value-button wpep_increaseValue" id="increase" value="Increase Value">+</div>
 			</div>
 		</div>
-
 		<?php
 	}
 
@@ -372,7 +320,7 @@ $currency_symbol_type = ! empty( get_post_meta( $wpep_current_form_id, 'currency
 
 <fieldset class="wizard-fieldset orderCompleted blockIfSingle">
 	<div class="confIfSingleTop">
-		<img src="<?php echo esc_url( WPEP_ROOT_URL . 'assets/frontend/img/order-done.svg' ); ?>" alt="Avatar"
+		<img src="<?php echo esc_url( WPEP_ROOT_URL . 'assets/frontend/img/order-done.png' ); ?>" alt="Avatar"
 			width="70"
 			class="doneorder">
 		<h2>Payment Successful</h2>

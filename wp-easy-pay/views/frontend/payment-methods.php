@@ -13,6 +13,11 @@
  * @license    GPL-2.0-or-later
  */
 
+
+if ( ! defined( 'ABSPATH' ) ) {
+	exit;
+}
+
 $enable_coupon = get_post_meta( $wpep_current_form_id, 'enableCoupon', true );
 $payment_type  = get_post_meta( $wpep_current_form_id, 'wpep_square_payment_type', true );
 
@@ -76,20 +81,20 @@ if ( 'on' === $wpep_individual_form_global ) {
 		$square_currency = get_post_meta( $wpep_current_form_id, 'wpep_post_square_currency_test', true );
 	}
 }
+
+/*
+ * Free org package (Guideline 5): Pro-only Google Pay, Apple Pay, and Gift Card.
+ * Stored options/meta are left unchanged in the database; the free build does not render or run them.
+ */
+$gpay     = 'off';
+$applepay = 'off';
+$giftcard = 'off';
+
 if ( 'on' === $cashapp ) {
 	$cashapp_available = is_available( 'cashapp', $square_currency );
 }
-if ( 'on' === $giftcard ) {
-	$giftcard_available = is_available( 'giftcard', $square_currency );
-}
-if ( 'on' === $gpay ) {
-	$gpay_available = is_available( 'gpay', $square_currency );
-}
 if ( 'on' === $afterpay ) {
 	$afterpay_available = is_available( 'afterpay', $square_currency );
-}
-if ( 'on' === $applepay ) {
-	$applepay_available = is_available( 'applepay', $square_currency );
 }
 if ( 'on' === $ach_debit ) {
 	$ach_debit_available = is_available( 'achDebit', $square_currency );
@@ -104,45 +109,39 @@ if ( 'on' === $ach_debit ) {
 $wpep_show_credit_card = apply_filters( 'wpep_show_credit_card', true, $wpep_current_form_id );
 $wpep_ach_tab_default  = ! $wpep_show_credit_card && 'on' === $ach_debit && isset( $ach_debit_available ) && true === $ach_debit_available;
 
+if ( ! wpep_is_square_connected_for_form( $wpep_current_form_id ) ) {
+	?>
+	<div class="noteInSquareConnectGlobal wpep-square-connect-notice" role="alert">
+		<img src="<?php echo esc_url( WPEP_ROOT_URL . 'assets/backend/img/danger.png' ); ?>" class="dangerIconNotes" alt="">
+		<div class="noteText">
+			<?php esc_html_e( 'Your Square account is not connected. Please connect your Square account to enable payment processing.', 'wp_easy_pay' ); ?>
+		</div>
+	</div>
+	<?php
+	return;
+}
+
 ?>
-	<div class="paymentsBlocks-<?php echo esc_attr( $wpep_current_form_id ); ?>">
+	<div class="paymentsBlocks-<?php echo esc_attr( $wpep_current_form_id ); ?> wpep-payment-methods">
+		<div class="wpep-payment-method-heading">
+			<h2 class="wpep-payment-method-title"><?php esc_html_e( 'Payment Method', 'wp_easy_pay' ); ?><span class="fieldReq">*</span></h2>
+		</div>
 		<ul class="wpep_tabs wpep_tabs-<?php echo esc_attr( $wpep_current_form_id ); ?>">
 			<?php if ( $wpep_show_credit_card ) : ?>
 			<li class="tab-link current" data-tab="creditCard-<?php echo esc_attr( $wpep_current_form_id ); ?>">
-				<img src="<?php echo esc_url( WPEP_ROOT_URL . 'assets/frontend/img/Debit-Card.png' ); ?>" alt="Avatar" width="45"
+				<img src="<?php echo esc_url( WPEP_ROOT_URL . 'assets/frontend/img/credit-card-payment-icon.png' ); ?>" alt="Avatar" width="45"
 					class="doneorder" alt="Credit Card">
 				<!-- <h4 class="">Credit Card</h4> -->
-				<span>Credit/Debit Card</span>
+				<span class="wpep-payment-tab-title">Credit/Debit Card</span>
 			</li>
 			<?php endif; ?>
 			<?php
-			if ( 'on' === $gpay && true === $gpay_available && 'subscription' !== $payment_type && 'donation_recurring' !== $payment_type ) {
-				?>
-				<li class="tab-link" data-tab="googlePay-<?php echo esc_attr( $wpep_current_form_id ); ?>">
-					<img src="<?php echo esc_url( WPEP_ROOT_URL . 'assets/frontend/img/googlepay.png' ); ?>" alt="Avatar" width="45"
-						class="doneorder" alt="Google Pay">
-					<span>Google Pay</span>
-				</li>
-				<?php
-			}
-
-
-			if ( 'on' === $applepay && true === $applepay_available && 'subscription' !== $payment_type && 'donation_recurring' !== $payment_type ) {
-				?>
-				<li class="tab-link" data-tab="applePayfather-<?php echo esc_attr( $wpep_current_form_id ); ?>">
-					<img src="<?php echo esc_url( WPEP_ROOT_URL . 'assets/frontend/img/apply-pay.png' ); ?>" alt="Avatar" width="45"
-						class="doneorder" alt="Google Pay">
-					<span>Apple Pay</span>
-				</li>
-				<?php
-			}
-
 			if ( ! empty( $afterpay ) && 'on' === $afterpay && true === $afterpay_available && 'subscription' !== $payment_type && 'donation_recurring' !== $payment_type ) {
 				?>
 				<li class="tab-link" data-tab="afterpay-<?php echo esc_attr( $wpep_current_form_id ); ?>">
-					<img src="<?php echo esc_url( WPEP_ROOT_URL . 'assets/frontend/img/after-pay.png' ); ?>" alt="Avatar" width="45"
+					<img src="<?php echo esc_url( WPEP_ROOT_URL . 'assets/frontend/img/after-pay-payment-icon.png' ); ?>" alt="Avatar" width="45"
 						class="doneorder" alt="Google Pay">
-					<span>After Pay</span>
+					<span class="wpep-payment-tab-title">After Pay</span>
 				</li>
 				<?php
 			}
@@ -153,7 +152,7 @@ $wpep_ach_tab_default  = ! $wpep_show_credit_card && 'on' === $ach_debit && isse
 				<li class="tab-link" data-tab="terminialpay-<?php echo esc_attr( $wpep_current_form_id ); ?>">
 					<img src="<?php echo esc_url( WPEP_ROOT_URL . 'assets/frontend/img/tpay.png' ); ?>" alt="Avatar" width="45"
 						class="doneorder" alt="tpay">
-					<span>Terminal Pay</span>
+					<span class="wpep-payment-tab-title">Terminal Pay</span>
 				</li>
 				<?php
 			}
@@ -161,29 +160,21 @@ $wpep_ach_tab_default  = ! $wpep_show_credit_card && 'on' === $ach_debit && isse
 			if ( 'on' === $cashapp && true === $cashapp_available && 'subscription' !== $payment_type && 'donation_recurring' !== $payment_type ) {
 				?>
 				<li class="tab-link" data-tab="cashapp-<?php echo esc_attr( $wpep_current_form_id ); ?>">
-					<img src="<?php echo esc_url( WPEP_ROOT_URL . 'assets/frontend/img/cashapp.png' ); ?>" alt="Avatar" width="45"
+					<img src="<?php echo esc_url( WPEP_ROOT_URL . 'assets/frontend/img/cash-app-payment-icon.png' ); ?>" alt="Avatar" width="45"
 						class="doneorder" alt="Cash App">
-					<span>Cash App</span>
+					<span class="wpep-payment-tab-title">Cash App</span>
 				</li>
 				<?php
 			}
 
-			if ( 'on' === $giftcard && true === $giftcard_available && 'subscription' !== $payment_type && 'donation_recurring' !== $payment_type && wepp_fs()->is__premium_only() ) {
-				?>
-				<li class="tab-link" data-tab="giftcard-<?php echo esc_attr( $wpep_current_form_id ); ?>">
-					<img src="<?php echo esc_url( WPEP_ROOT_URL . 'assets/frontend/img/square-logo.png' ); ?>" alt="Avatar" width="45"
-						class="doneorder" alt="Square Giftcard">
-					<span>Square Gift Card</span>
-				</li>
-				<?php
-			}
+			
 
 			if ( 'on' === $ach_debit && true === $ach_debit_available && 'subscription' !== $payment_type && 'donation_recurring' !== $payment_type ) {
 				?>
 				<li class="tab-link<?php echo $wpep_ach_tab_default ? ' current' : ''; ?>" data-tab="achdebit-<?php echo esc_attr( $wpep_current_form_id ); ?>">
-					<img src="<?php echo esc_url( WPEP_ROOT_URL . 'assets/frontend/img/ach-pay.png' ); ?>" alt="Avatar" width="45"
+					<img src="<?php echo esc_url( WPEP_ROOT_URL . 'assets/frontend/img/ach-payment-icon.png' ); ?>" alt="Avatar" width="45"
 						class="doneorder" alt="Cash App">
-					<span> ACH Debit </span>
+					<span class="wpep-payment-tab-title"> ACH Debit </span>
 				</li>
 				<?php
 			}
@@ -195,24 +186,23 @@ $wpep_ach_tab_default  = ! $wpep_show_credit_card && 'on' === $ach_debit && isse
 			<div class="clearfix">
 				<h3 style="display:none">Credit Card</h3>
 				<div class="cardsBlock01">
+					<?php
+						$wpep_square_customer_cof = get_user_meta( get_current_user_id(), 'wpep_square_customer_cof', true );
+					if ( isset( $wpep_square_customer_cof ) && ! empty( $wpep_square_customer_cof ) ) {
+						?>
 					<div class="cardsBlock02">
 						<div class="wizard-form-radio">
 							<label for="newCard"><input type="radio" name="savecards" id="newCard" checked="checked"
 														value="2"/>Add New Card</label>
 						</div>
-
-						<?php
-						$wpep_square_customer_cof = get_user_meta( get_current_user_id(), 'wpep_square_customer_cof', true );
-						if ( isset( $wpep_square_customer_cof ) && ! empty( $wpep_square_customer_cof ) ) {
-							?>
 							<div class="wizard-form-radio">
 								<label for="existingCard"><input type="radio" name="savecards" id="existingCard"
 																value="3"/>Use Existing Card</label>
 							</div>
-							<?php
-						}
-						?>
 					</div>
+						<?php
+					}
+					?>
 
 					<div id="cardContan2" class="desc">
 						<?php
@@ -239,24 +229,7 @@ $wpep_ach_tab_default  = ! $wpep_show_credit_card && 'on' === $ach_debit && isse
 			</div>
 		</div>
 		<?php endif; ?>
-		<?php if ( isset( $gpay_available ) && true === $gpay_available ) { ?>
-		<div id="googlePay-<?php echo esc_attr( $wpep_current_form_id ); ?>" class="tab-content tab-content-<?php echo esc_attr( $wpep_current_form_id ); ?> ">
-			<div id="google-pay-button-<?php echo esc_attr( $wpep_current_form_id ); ?>" class="wp-square-wallet" style="text-align: center;"></div>
-			<div id="gpay-amount" style="display:none"><p style="display: flex;justify-content: center;">Please define in range Amount</p></div>
-			<div class="loader"></div>
-		</div>
-			<?php
-		}
-		if ( isset( $applepay_available ) && true === $applepay_available ) {
-			?>
-		<div id="applePayfather-<?php echo esc_attr( $wpep_current_form_id ); ?>" class="tab-content tab-content-<?php echo esc_attr( $wpep_current_form_id ); ?>">
-			<div id="applePay-<?php echo esc_attr( $wpep_current_form_id ); ?>" class="apple-pay-button"></div>
-			<div id="apple-pay-button-<?php echo esc_attr( $wpep_current_form_id ); ?>" class="wallet-not-enabled wp-square-wallet"></div>
-			<div id="applepay-amount" style="display:none"><p style="display: flex;justify-content: center;">Please define in range Amount</p></div>
-		</div>
-		
-			<?php
-		}
+		<?php
 		if ( isset( $afterpay_available ) && true === $afterpay_available ) {
 			?>
 		
@@ -281,24 +254,12 @@ $wpep_ach_tab_default  = ! $wpep_show_credit_card && 'on' === $ach_debit && isse
 		</div>
 		<?php if ( isset( $cashapp_available ) && true === $cashapp_available ) { ?>
 		<div id="cashapp-<?php echo esc_attr( $wpep_current_form_id ); ?>" style="text-align: center;" class="tab-content tab-content-<?php echo esc_attr( $wpep_current_form_id ); ?>">
+			<div id="cashapp-status-<?php echo esc_attr( $wpep_current_form_id ); ?>" class="noteInSquareConnectGlobal wpep-square-connect-notice wpep-cashapp-status" style="display:none;" role="status">
+				<img src="<?php echo esc_url( WPEP_ROOT_URL . 'assets/backend/img/danger.png' ); ?>" class="dangerIconNotes" alt="">
+				<div class="noteText wpep-cashapp-status-text"></div>
+			</div>
 			<div id="cash-app-pay-<?php echo esc_attr( $wpep_current_form_id ); ?>" class="wp-square-wallet"></div>
 			<div id="cashapp-amount" style="display:none"><p style="display: flex;justify-content: center;">Please define in range Amount</p></div>
-			<div class="loader"></div>
-		</div>
-		<?php } ?>
-		<?php if ( isset( $giftcard_available ) && true === $giftcard_available && wepp_fs()->is__premium_only() ) { ?>
-		<div id="giftcard-<?php echo esc_attr( $wpep_current_form_id ); ?>" style="text-align: center;" class="tab-content tab-content-<?php echo esc_attr( $wpep_current_form_id ); ?>">
-			
-			<div id="wc_woosquare_gc_cart_redeem_form">
-				<div class="woowoosquare_gift_card_coupen_code_notices"></div>
-				<div id="sq-gift-card-coupen"></div>
-				<div class="square-gift-card-note" style="font-size: small"><strong>Note: </strong>Gift Cards can only be redeemed for full payments, Partial payments are not supported.</div>
-			</div>
-			
-			<input type="hidden" name="square_giftcard_nonce" value="<?php echo esc_attr( wp_create_nonce( 'square-giftcard-nonce' ) ); ?>" />
-			
-			<div id="giftcard-pay-<?php echo esc_attr( $wpep_current_form_id ); ?>" class="wp-square-wallet"></div>
-			<div id="giftcard-amount" style="display:none"><p style="display: flex;justify-content: center;">Please define in range Amount</p></div>
 			<div class="loader"></div>
 		</div>
 		<?php } ?>
@@ -326,7 +287,5 @@ $wpep_ach_tab_default  = ! $wpep_show_credit_card && 'on' === $ach_debit && isse
 		</div>
 	</div>
 <?php }
-if ( wepp_fs()->is__premium_only() ) {
-	wpep_print_recaptcha_fields( $wpep_current_form_id );
-}
+
 ?>

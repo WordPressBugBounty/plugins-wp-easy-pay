@@ -6,6 +6,11 @@
  * @package WP_Easy_Pay
  */
 
+
+if ( ! defined( 'ABSPATH' ) ) {
+	exit;
+}
+
 if ( file_exists( WPEP_ROOT_PATH . 'vendor/autoload.php' ) ) {
 	require_once WPEP_ROOT_PATH . 'vendor/autoload.php';
 }
@@ -354,4 +359,74 @@ function wpep_return_payment_mode( $wpep_current_form_id ) {
 			return array( $access_token, 'test' );
 		}
 	}
+}
+
+/**
+ * Whether a stored value is a plausible Square OAuth access token string.
+ *
+ * Ignores missing-option defaults (e.g. boolean true from get_option) so only
+ * real connected sites pass; does not change how tokens are read for payments.
+ *
+ * @param mixed $token Token from options or post meta.
+ * @return bool
+ */
+function wpep_is_valid_square_oauth_token( $token ) {
+	if ( is_bool( $token ) || ! is_scalar( $token ) ) {
+		return false;
+	}
+
+	$token = trim( (string) $token );
+
+	return strlen( $token ) >= 10;
+}
+
+/**
+ * Whether a stored value is a plausible Square location id.
+ *
+ * @param mixed $location_id Location id from options or post meta.
+ * @return bool
+ */
+function wpep_is_valid_square_location_id( $location_id ) {
+	if ( is_bool( $location_id ) || ! is_scalar( $location_id ) ) {
+		return false;
+	}
+
+	$location_id = trim( (string) $location_id );
+
+	if ( '' === $location_id || '0' === $location_id || '1' === $location_id ) {
+		return false;
+	}
+
+	if ( in_array( strtolower( $location_id ), array( 'select location' ), true ) ) {
+		return false;
+	}
+
+	return strlen( $location_id ) >= 4;
+}
+
+/**
+ * Whether the form has a Square access token and location for its payment mode.
+ *
+ * @param int $form_id Payment form post ID.
+ * @return bool
+ */
+function wpep_is_square_connected_for_form( $form_id ) {
+	$form_id = absint( $form_id );
+	if ( $form_id < 1 || ! function_exists( 'wpep_get_creds' ) ) {
+		return false;
+	}
+
+	$creds       = wpep_get_creds( $form_id );
+	$token       = isset( $creds['access_token'] ) ? $creds['access_token'] : '';
+	$location_id = wpep_get_location_by_form_id( $form_id );
+
+	$connected = wpep_is_valid_square_oauth_token( $token ) && wpep_is_valid_square_location_id( $location_id );
+
+	/**
+	 * Filter whether Square is connected for a payment form (frontend notice / guard only).
+	 *
+	 * @param bool $connected Whether token and location validate for this form.
+	 * @param int  $form_id   Payment form post ID.
+	 */
+	return apply_filters( 'wpep_is_square_connected_for_form', $connected, $form_id );
 }
